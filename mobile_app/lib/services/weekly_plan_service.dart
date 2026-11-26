@@ -1348,7 +1348,51 @@ class WeeklyPlanService extends ChangeNotifier {
 
       final bool isFutureCycle = structuredPlan['is_future_cycle'] == true;
       final bool replaceActive = structuredPlan['replace_active_cycle'] == true;
-      final bool shouldScheduleUpcoming = (isFutureCycle && !replaceActive && hasActivePlan);
+      final bool replaceTodayOnly = structuredPlan['replace_today_only'] == true;
+
+      // 1. Si el usuario solicitó específicamente sustituir SOLO la sesión de hoy:
+      if (replaceTodayOnly && week != null) {
+        final currentDays = List<Map<String, dynamic>>.from(
+          (week!['days'] as List? ?? []).map((d) => Map<String, dynamic>.from(d as Map))
+        );
+        final tIdx = todayIndex;
+        final existingIdx = currentDays.indexWhere((d) => d['weekday'] == tIdx);
+
+        final newTodayDay = {
+          'weekday': tIdx,
+          'weekday_name': _weekdayNames[tIdx],
+          'title': title,
+          'is_training': (exercises as List).isNotEmpty,
+          'exercises': exercises,
+          'nutrition': (nutrition is Map && nutrition.isNotEmpty) ? nutrition : defaultNutrition,
+          'synergy': recoveryRule,
+        };
+
+        if (existingIdx != -1) {
+          currentDays[existingIdx] = newTodayDay;
+        } else {
+          currentDays.add(newTodayDay);
+        }
+
+        week!['days'] = currentDays;
+        isLoading = false;
+        _pending = null;
+        lastError = null;
+        notifyListeners();
+        try {
+          final userCedula = AuthService.instance.loggedInUser?.cedula;
+          await DBHelper.instance.saveWeeklyPlan(jsonEncode(week!), cedula: userCedula);
+        } catch (_) {}
+
+        return {
+          'assigned_days': [_weekdayNames[tIdx]],
+          'scheduled_in_next_cycle': false,
+          'preserved_routines_count': 6,
+          'replace_today_only': true,
+        };
+      }
+
+      final bool shouldScheduleUpcoming = (isFutureCycle && !replaceActive && !replaceTodayOnly && hasActivePlan);
 
       if (shouldScheduleUpcoming) {
         upcomingWeek = {
@@ -1435,6 +1479,48 @@ class WeeklyPlanService extends ChangeNotifier {
         }),
       };
     } else {
+      final bool replaceTodayOnly = structuredPlan['replace_today_only'] == true;
+      if (replaceTodayOnly && week != null) {
+        final currentDays = List<Map<String, dynamic>>.from(
+          (week!['days'] as List? ?? []).map((d) => Map<String, dynamic>.from(d as Map))
+        );
+        final tIdx = todayIndex;
+        final existingIdx = currentDays.indexWhere((d) => d['weekday'] == tIdx);
+
+        final newTodayDay = {
+          'weekday': tIdx,
+          'weekday_name': _weekdayNames[tIdx],
+          'title': title,
+          'is_training': (exercises as List).isNotEmpty,
+          'exercises': exercises,
+          'nutrition': (nutrition is Map && nutrition.isNotEmpty) ? nutrition : defaultNutrition,
+          'synergy': recoveryRule,
+        };
+
+        if (existingIdx != -1) {
+          currentDays[existingIdx] = newTodayDay;
+        } else {
+          currentDays.add(newTodayDay);
+        }
+
+        week!['days'] = currentDays;
+        isLoading = false;
+        _pending = null;
+        lastError = null;
+        notifyListeners();
+        try {
+          final userCedula = AuthService.instance.loggedInUser?.cedula;
+          await DBHelper.instance.saveWeeklyPlan(jsonEncode(week!), cedula: userCedula);
+        } catch (_) {}
+
+        return {
+          'assigned_days': [_weekdayNames[tIdx]],
+          'scheduled_in_next_cycle': false,
+          'preserved_routines_count': 6,
+          'replace_today_only': true,
+        };
+      }
+
       // PRESERVACIÓN ESTRICTA: No sobreescribir rutinas ni nutrición ya planificadas
       final currentDays = List.from(week!['days'] ?? []);
 

@@ -4216,6 +4216,31 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
             content = turn.content if hasattr(turn, "content") else (turn.get("content") if isinstance(turn, dict) else str(turn))
             combined = (content or "").lower() + " " + combined
 
+    # Si el usuario pide cambiar o sustituir exclusivamente el entrenamiento de hoy (porque no le agrada o quiere variar):
+    replace_today_keywords = (
+        "cambiar el entrenamiento de hoy", "cambiar la rutina de hoy", "cambiar el de hoy",
+        "cambiar la de hoy", "cambiar lo de hoy", "cambiar solo hoy", "cambiar sólo hoy",
+        "cambiar solo la rutina de hoy", "cambiar solo la sesión de hoy", "cambiar solo la sesion de hoy",
+        "cambia el entrenamiento de hoy", "cambia la rutina de hoy", "cambia el de hoy",
+        "cambia la de hoy", "cambia lo de hoy", "cambia solo hoy", "cambia sólo hoy",
+        "cambiar el día de hoy", "cambiar el dia de hoy", "cambia el día de hoy", "cambia el dia de hoy",
+        "no me gusta la rutina de hoy", "no me gusta el entrenamiento de hoy", "no me gusta lo de hoy",
+        "no me agrada la rutina de hoy", "no me agrada el entrenamiento de hoy", "no me agrada lo de hoy",
+        "no quiero hacer esto hoy", "no quiero entrenar esto hoy", "cambiar hoy", "cambiar ese día por este",
+        "cambia ese día por este", "cambia ese dia por este", "sustituir la rutina de hoy", "sustituir el entrenamiento de hoy",
+        "cambiar solo la sesión", "cambiar solo la sesion", "solo la de hoy"
+    )
+    wants_replace_today = any(w in (user_msg or "").lower() for w in replace_today_keywords)
+    if wants_replace_today:
+        return {
+            "start_date": None,
+            "end_date": None,
+            "range_str": None,
+            "is_future_cycle": False,
+            "replace_active": False,
+            "replace_today_only": True,
+        }
+
     # Si el usuario pide explícitamente cambiar o reemplazar la rutina o ciclo actual:
     replace_keywords = (
         "cambiar ciclo actual", "cambiar el ciclo actual", "cambiar mi ciclo actual", "cambiar este ciclo actual",
@@ -4258,6 +4283,7 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
                 "range_str": f"{d1:02d}/{m1:02d} al {d2:02d}/{m2:02d}",
                 "is_future_cycle": is_future,
                 "replace_active": wants_replace,
+                "replace_today_only": False,
             }
         except ValueError:
             pass
@@ -4282,6 +4308,7 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
                 "range_str": f"{start_d.day:02d}/{start_d.month:02d} al {end_d.day:02d}/{end_d.month:02d}",
                 "is_future_cycle": is_future,
                 "replace_active": wants_replace,
+                "replace_today_only": False,
             }
         except ValueError:
             pass
@@ -4301,6 +4328,7 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
             "range_str": None,
             "is_future_cycle": False,
             "replace_active": True,
+            "replace_today_only": False,
         }
 
     # Si es relativo al próximo ciclo O ya tiene un plan activo vigente:
@@ -4316,6 +4344,7 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
             "range_str": f"{next_mon.day:02d}/{next_mon.month:02d} al {next_fri.day:02d}/{next_fri.month:02d}",
             "is_future_cycle": True,
             "replace_active": False,
+            "replace_today_only": False,
         }
 
     return {
@@ -4324,6 +4353,7 @@ def _extract_cycle_dates(user_msg: str, has_active_plan: bool = False, history: 
         "range_str": None,
         "is_future_cycle": False,
         "replace_active": False,
+        "replace_today_only": False,
     }
 
 
@@ -5604,7 +5634,10 @@ def _normalize_structured_plan(
             clean_t = clean_t.replace(prefix, "").strip()
         raw_title = clean_t
 
-    if plan_mode == "monthly":
+    if cycle_dates.get("replace_today_only"):
+        plan_mode = "daily"
+        raw_title = f"Sesión de Hoy Personalizada: {raw_title}"
+    elif plan_mode == "monthly":
         raw_title = f"Plan Mensual (4 Semanas): {raw_title}"
     elif plan_mode == "daily":
         raw_title = f"Plan Diario: {raw_title}"
@@ -5633,6 +5666,8 @@ def _normalize_structured_plan(
         "cycle_end_date": cycle_dates.get("end_date"),
         "cycle_range_str": cycle_dates.get("range_str"),
         "is_future_cycle": cycle_dates.get("is_future_cycle", False),
+        "replace_active_cycle": cycle_dates.get("replace_active", False),
+        "replace_today_only": cycle_dates.get("replace_today_only", False),
         "replace_active_cycle": cycle_dates.get("replace_active", False),
     }
 
@@ -7361,20 +7396,6 @@ Devuelve SOLO JSON."""
     reply_str = str(data.get("reply") or raw or "Entendido, continuamos afinando la rutina.")
     user_msg_lower = (payload.message or "").lower()
 
-    if has_plan and structured_plan:
-        if structured_plan.get("is_future_cycle") and structured_plan.get("cycle_range_str"):
-            reply_str += (
-                f"\n\n📅 **Programado para tu Próximo Ciclo ({structured_plan['cycle_range_str']}):** "
-                f"Tu ciclo activo de esta semana continúa en curso sin modificaciones para proteger tu progresión. "
-                f"Esta nueva planificación queda guardada y programada para la semana del {structured_plan['cycle_range_str']}, "
-                f"y se activará automáticamente como tu ciclo principal al llegar esa fecha."
-            )
-        elif structured_plan.get("replace_active_cycle"):
-            reply_str += (
-                f"\n\n🔄 **Ciclo Activo Actualizado:** Siguiendo tu indicación explícita, "
-                f"he actualizado de inmediato el cronograma de tu ciclo activo vigente con esta nueva rutina."
-            )
-
     if has_plan and not is_complementary:
         lower_reply = reply_str.lower()
         if requested_focus == "cuerpo_completo":
@@ -7441,6 +7462,47 @@ Devuelve SOLO JSON."""
                 f"¿Deseas mantenerte enfocado al 100% únicamente en {f_label} estos 3 días para garantizar la máxima recuperación, "
                 f"o prefieres que combinemos los días intermedios (Martes y Jueves) con otro grupo muscular (como {alt_inter})?"
             )
+
+    if has_plan and structured_plan:
+        if structured_plan.get("replace_today_only"):
+            today_name = payload.today_day_name or "hoy"
+            reply_str += (
+                f"\n\n🎯 **Sesión de Hoy Actualizada ({today_name}):** "
+                f"Siguiendo tu indicación porque prefieres cambiar el entrenamiento de hoy, "
+                f"he sustituido exclusivamente la rutina de hoy por esta nueva sesión, "
+                f"manteniendo 100% intacto el resto de tu cronograma semanal."
+            )
+        elif structured_plan.get("replace_active_cycle"):
+            reply_str += (
+                f"\n\n🔄 **Ciclo Activo Actualizado:** Siguiendo tu indicación explícita, "
+                f"he actualizado de inmediato el cronograma completo de tu ciclo activo vigente con esta nueva rutina."
+            )
+        elif structured_plan.get("is_future_cycle") and structured_plan.get("cycle_range_str"):
+            active_range_lbl = (
+                f"{payload.active_plan_start} al {payload.active_plan_end}"
+                if (payload.active_plan_start and payload.active_plan_end)
+                else "esta semana"
+            )
+            next_range_lbl = structured_plan.get("cycle_range_str") or "el próximo ciclo"
+            is_explicit_next = any(w in user_msg_lower for w in (
+                "proximo ciclo", "próximo ciclo", "siguiente ciclo",
+                "proxima semana", "próxima semana", "siguiente semana"
+            ))
+            if is_explicit_next:
+                reply_str += (
+                    f"\n\n📅 **Programado para tu Próximo Ciclo ({next_range_lbl}):** "
+                    f"Tu ciclo activo de esta semana ({active_range_lbl}) continúa en curso sin modificaciones. "
+                    f"Esta nueva planificación queda guardada y programada para la semana del {next_range_lbl}, "
+                    f"y se activará automáticamente como tu ciclo principal al llegar esa fecha."
+                )
+            else:
+                reply_str += (
+                    f"\n\nℹ️ **Aviso de Ciclo Activo en Curso:** Tienes actualmente un ciclo de entrenamiento activo vigente ({active_range_lbl}).\n\n"
+                    f"He preparado esta nueva propuesta para ti. ¿Cómo deseas gestionarla?\n"
+                    f"1. 📅 **Programarla para el Próximo Ciclo ({next_range_lbl})**: Recomendado para completar tu progresión actual sin interrumpirla.\n"
+                    f"2. 🔄 **Reemplazar tu Ciclo Actual**: Si deseas sobreescribir tu semana activa de inmediato con este nuevo plan completo.\n"
+                    f"3. 🎯 **Cambiar solo la sesión de hoy**: Si lo que no te agrada es el entrenamiento de hoy y prefieres sustituir únicamente la sesión de hoy por esta rutina."
+                )
 
 
 
@@ -7533,29 +7595,52 @@ Devuelve SOLO JSON."""
                 "🏃 Cardio Suave de Bajo Impacto",
                 "📅 Añadir al Cronograma",
             ]
-    elif has_plan:
-        single_muscle_foci = ("pecho", "pectorales", "espalda", "dorsales", "hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
-        if requested_focus in single_muscle_foci:
-            clean_btn = {"pecho": "Pecho", "pectorales": "Pecho", "espalda": "Espalda", "dorsales": "Espalda", "hombros": "Hombros", "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas", "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos", "biceps": "Bíceps", "solo_biceps": "Bíceps", "triceps": "Tríceps", "solo_triceps": "Tríceps", "core": "Core", "solo_core": "Core"}.get(requested_focus, requested_focus.capitalize())
+    elif has_plan and structured_plan:
+        is_explicit_next = any(w in user_msg_lower for w in (
+            "proximo ciclo", "próximo ciclo", "siguiente ciclo",
+            "proxima semana", "próxima semana", "siguiente semana"
+        ))
+        if structured_plan.get("replace_today_only"):
             quick_replies = [
-                f"🎯 100% Solo {clean_btn} (3 días)",
-                "⚡ Combinar días intermedios (Martes/Jueves)",
-                "📅 Añadir al Cronograma",
+                "🏋️ Ver ejercicios de hoy",
+                "📋 Completar mi estado de salud",
+                "💪 ¡Listo para empezar hoy!"
             ]
-        elif requested_focus in ("perdida_grasa", "bajar_peso", "bajar_masa"):
+        elif structured_plan.get("replace_active_cycle"):
             quick_replies = [
-                "📅 Añadir al Cronograma",
-                "💧 Pautas de déficit e hidratación",
-                "🔥 Aumentar a Alta Intensidad",
-                "🥗 Nutrición en recomposición corporal",
+                "🏋️ Ver cronograma actualizado",
+                "📋 Completar mi estado de salud",
+                "💪 ¡A entrenar con todo!"
+            ]
+        elif structured_plan.get("is_future_cycle") and payload.has_active_plan and not is_explicit_next:
+            quick_replies = [
+                "📅 Guardar para próximo ciclo",
+                "🔄 Reemplazar ciclo actual",
+                "🎯 Cambiar solo la sesión de hoy"
             ]
         else:
-            quick_replies = [
-                "🤝 Combinar con Core / Abdomen",
-                "🤝 Combinar con Tren Superior",
-                "🤝 Combinar con Cardio Suave",
-                "📅 Añadir al Cronograma",
-            ]
+            single_muscle_foci = ("pecho", "pectorales", "espalda", "dorsales", "hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
+            if requested_focus in single_muscle_foci:
+                clean_btn = {"pecho": "Pecho", "pectorales": "Pecho", "espalda": "Espalda", "dorsales": "Espalda", "hombros": "Hombros", "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas", "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos", "biceps": "Bíceps", "solo_biceps": "Bíceps", "triceps": "Tríceps", "solo_triceps": "Tríceps", "core": "Core", "solo_core": "Core"}.get(requested_focus, requested_focus.capitalize())
+                quick_replies = [
+                    f"🎯 100% Solo {clean_btn} (3 días)",
+                    "⚡ Combinar días intermedios (Martes/Jueves)",
+                    "📅 Añadir al Cronograma",
+                ]
+            elif requested_focus in ("perdida_grasa", "bajar_peso", "bajar_masa"):
+                quick_replies = [
+                    "📅 Añadir al Cronograma",
+                    "💧 Pautas de déficit e hidratación",
+                    "🔥 Aumentar a Alta Intensidad",
+                    "🥗 Nutrición en recomposición corporal",
+                ]
+            else:
+                quick_replies = [
+                    "🤝 Combinar con Core / Abdomen",
+                    "🤝 Combinar con Tren Superior",
+                    "🤝 Combinar con Cardio Suave",
+                    "📅 Añadir al Cronograma",
+                ]
     elif fatigue_detected:
         quick_replies = [
             "Ver rutina con intensidad ajustada",

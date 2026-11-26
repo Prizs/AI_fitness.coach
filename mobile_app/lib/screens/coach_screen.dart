@@ -1994,10 +1994,13 @@ class _CoachScreenState extends State<CoachScreen> {
                                             await _saveHistoryLocally();
                                             if (!context.mounted) return;
                                             final assignedDays = (scheduleResult['assigned_days'] as List?)?.join(', ') ?? 'fechas disponibles';
+                                            final bool isTodayReplacement = (scheduleResult['replace_today_only'] == true) || (plan['replace_today_only'] == true);
                                             final bool preserved = (scheduleResult['preserved_routines_count'] as int? ?? 0) > 0;
-                                            final String message = preserved
-                                                ? '✅ ¡Rutinas y nutrición vigentes conservadas! Lo nuevo se programó en: $assignedDays. Ve a la pestaña Rutinas para verlo.'
-                                                : '✅ ¡Añadido al cronograma semanal en: $assignedDays! Ve a la pestaña Rutinas para verlo.';
+                                            final String message = isTodayReplacement
+                                                ? '🎯 ¡Se actualizó únicamente tu sesión de hoy en el cronograma! El resto de tu semana se mantiene intacto.'
+                                                : (preserved
+                                                    ? '✅ ¡Rutinas y nutrición vigentes conservadas! Lo nuevo se programó en: $assignedDays. Ve a la pestaña Rutinas para verlo.'
+                                                    : '✅ ¡Añadido al cronograma semanal en: $assignedDays! Ve a la pestaña Rutinas para verlo.');
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(
                                                 content: Text(message),
