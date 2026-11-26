@@ -20,6 +20,14 @@ app = FastAPI(
 static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
+dfd_dir = os.path.join(os.path.dirname(__file__), "static", "dfd")
+if os.path.exists(dfd_dir):
+    from fastapi.responses import RedirectResponse
+    @app.get("/dfd")
+    def redirect_dfd():
+        return RedirectResponse(url="/dfd/", status_code=307)
+    app.mount("/dfd", StaticFiles(directory=dfd_dir, html=True), name="dfd_portal")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],

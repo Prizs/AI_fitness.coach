@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Maestro DFD Académicos - Tesis Emmanuel Guerra (UJGH)</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card-bg: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .header {
+      max-width: 1400px;
+      margin: 0 auto 24px auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; color: #fff; }
+    .header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: var(--accent);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn:hover {
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .panel.active {
+      display: block;
+    }
+    .panel-meta {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(0,0,0,0.2);
+    }
+    .panel-meta h2 { font-size: 1.15rem; color: #fff; }
+    .btn-group { display: flex; gap: 8px; }
+    .btn-action {
+      padding: 6px 14px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #e5e7eb;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: #374151;
+      color: #fff;
+    }
+    .btn-action.primary {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: var(--accent);
+    }
+    .btn-action.primary:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .diagram-frame {
+      width: 100%;
+      height: 620px;
+      border: none;
+      display: block;
+      background: #0d1117;
+    }
+    .guide-box {
+      padding: 20px 24px;
+      background: rgba(16, 185, 129, 0.05);
+      border-top: 1px solid rgba(16, 185, 129, 0.2);
+    }
+    .guide-box h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #374151;
+      color: #f3f4f6;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .step-card {
+      background: rgba(0,0,0,0.3);
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .step-card strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <span class="badge">Visualización Oficial Archify 3.3 · UJGH 2026</span>
+      <h1>Diagramas de Flujo de Datos (DFD) — AI Fitness Coach</h1>
+      <p>Diseño Académico Limpio, Explicación Visual de Izquierda a Derecha · Inteligencia Artificial Gemini 3.5</p>
+    </div>
+    <div>
+      <span style="color: var(--text-muted); font-size: 0.85rem;">IA Integrada: Google Gemini 3.5</span>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(0)">
+        <span>🌐 DFD Nivel 0</span>
+        <small style="opacity: 0.7;">(Contexto General)</small>
+      </button>
+      <button class="tab-btn" onclick="switchTab(1)">
+        <span>⚙️ DFD Nivel 1</span>
+        <small style="opacity: 0.7;">(Subsistemas 1.0 - 5.0)</small>
+      </button>
+      <button class="tab-btn" onclick="switchTab(2)">
+        <span>🧠 DFD Nivel 2</span>
+        <small style="opacity: 0.7;">(Motor Prescripción 2.0)</small>
+      </button>
+    </div>
+
+    <!-- TAB 0 -->
+    <div class="panel active" id="panel-0">
+      <div class="panel-meta">
+        <div>
+          <h2>DFD Nivel 0 — Diagrama de Contexto General</h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Muestra la interacción visual directa entre los usuarios, el sistema central y los servicios externos.</p>
+        </div>
+        <div class="btn-group">
+          <a class="btn-action primary" href="dfd_nivel_0_clean.html" target="_blank">↗ Abrir Pantalla Completa</a>
+          <a class="btn-action" href="dfd_nivel_0_clean.svg" download="DFD_Nivel_0_Emmanuel_Guerra.svg">📥 Descargar Vector SVG (PowerPoint)</a>
+        </div>
+      </div>
+      <iframe class="diagram-frame" src="dfd_nivel_0_clean.html"></iframe>
+      <div class="guide-box">
+        <h3>🧭 ¿Cómo explicar esta lámina ante el Jurado? (De Izquierda a Derecha):</h3>
+        <p style="margin-bottom: 8px; color: #e5e7eb;"><em>«Profesor jurado, el Diagrama de Nivel 0 se lee de forma muy intuitiva de izquierda a derecha en tres bloques principales:»</em></p>
+        
+        <div class="guide-steps">
+          <div class="step-card">
+            <strong><span class="step-badge">1. A LA IZQUIERDA</span> Entidades Externas</strong>
+            Observamos a los usuarios que interactúan con la plataforma: el <strong>Atleta</strong> desde la aplicación móvil, el <strong>Entrenador</strong> desde su panel de control y el <strong>Administrador</strong>. Ellos envían sus solicitudes y datos al sistema.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">2. EN EL CENTRO</span> Proceso 0.0 (AI Fitness Coach)</strong>
+            Es el núcleo de la aplicación. Recibe las consultas, coordina los módulos de entrenamiento y nutrición, y devuelve al atleta su rutina y plan de alimentación personalizado.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">3. A LA DERECHA</span> Inteligencia y Datos</strong>
+            El sistema se apoya en <strong>Google Gemini 3.5</strong> para el razonamiento y análisis adaptativo de las rutinas, y en la <strong>Base de Datos PostgreSQL</strong> para guardar y consultar toda la información de manera organizada.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1 -->
+    <div class="panel" id="panel-1">
+      <div class="panel-meta">
+        <div>
+          <h2>DFD Nivel 1 — Subsistemas Funcionales del Sistema</h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Descomposición en 5 procesos modulares organizados por columnas.</p>
+        </div>
+        <div class="btn-group">
+          <a class="btn-action primary" href="dfd_nivel_1_clean.html" target="_blank">↗ Abrir Pantalla Completa</a>
+          <a class="btn-action" href="dfd_nivel_1_clean.svg" download="DFD_Nivel_1_Emmanuel_Guerra.svg">📥 Descargar Vector SVG (PowerPoint)</a>
+        </div>
+      </div>
+      <iframe class="diagram-frame" src="dfd_nivel_1_clean.html"></iframe>
+      <div class="guide-box">
+        <h3>🧭 ¿Cómo explicar esta lámina ante el Jurado? (De Izquierda a Derecha):</h3>
+        <p style="margin-bottom: 8px; color: #e5e7eb;"><em>«En este Nivel 1 vemos cómo funciona el sistema internamente, distribuido de forma ordenada en tres columnas:»</em></p>
+        
+        <div class="guide-steps">
+          <div class="step-card">
+            <strong><span class="step-badge">COLUMNA 1 (IZQUIERDA)</span> Entrada y Seguimiento</strong>
+            El proceso <strong>1.0 Gestión de Perfil</strong> registra la información física y alergias del usuario, mientras que el <strong>5.0 Control de Progreso</strong> registra las fotos y peso corporal.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">COLUMNA 2 (CENTRO)</span> Módulos Principales</strong>
+            Aquí residen los tres motores: el <strong>2.0 de Entrenamiento</strong> para armar las rutinas, el <strong>3.0 de Nutrición</strong> para comidas variadas sin alérgenos, y el <strong>4.0 de Control de Descanso</strong> para evitar sobreentrenamiento.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">COLUMNA 3 (DERECHA)</span> Almacenes de Datos (D1 a D5)</strong>
+            Todos los datos quedan guardados en sus almacenes correspondientes: perfiles, rutinas, menús nutricionales e historial de progreso.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2 -->
+    <div class="panel" id="panel-2">
+      <div class="panel-meta">
+        <div>
+          <h2>DFD Nivel 2 — Descomposición del Proceso 2.0 (Motor de Prescripción)</h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem;">Paso a paso lineal del algoritmo inteligente desde que el usuario pide la rutina hasta que se entrega.</p>
+        </div>
+        <div class="btn-group">
+          <a class="btn-action primary" href="dfd_nivel_2_clean.html" target="_blank">↗ Abrir Pantalla Completa</a>
+          <a class="btn-action" href="dfd_nivel_2_clean.svg" download="DFD_Nivel_2_Emmanuel_Guerra.svg">📥 Descargar Vector SVG (PowerPoint)</a>
+        </div>
+      </div>
+      <iframe class="diagram-frame" src="dfd_nivel_2_clean.html"></iframe>
+      <div class="guide-box">
+        <h3>🎙️ Guion de Defensa de Ingeniería — Algoritmo de Prescripción 2.0 (Emmanuel Guerra):</h3>
+        <p style="margin-bottom: 12px; color: #e5e7eb; font-size: 0.92rem; line-height: 1.6;"><em>«Profesor jurado, el DFD Nivel 2 expone el núcleo algorítmico y la lógica de ingeniería del proyecto: la <strong>Prescripción Adaptativa 2.0</strong>. Este proceso opera mediante una canalización (pipeline) de cuatro subprocesos continuos de izquierda a derecha:»</em></p>
+        
+        <div class="guide-steps">
+          <div class="step-card">
+            <strong><span class="step-badge">SUBPROCESO 2.1</span> Extracción y Normalización de Parámetros</strong>
+            El sistema procesa la petición del atleta y extrae sus variables biomédicas: <strong>grupo muscular objetivo</strong> (foco aislado o combinado), <strong>nivel atlético</strong> (básico, intermedio, avanzado), intensidad de carga y disponibilidad de herramientas (calistenia, peso libre o gimnasio).
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">SUBPROCESO 2.2</span> Inferencia con Google Gemini 3.5</strong>
+            Se formula un prompt semántico estructurado que consume la IA <strong>Google Gemini 3.5</strong>. El modelo razona la mejor selección y combinación de ejercicios funcionales basándose en biomecánica deportiva y devuelve una estructura JSON estricta.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">SUBPROCESO 2.3</span> Filtro Biomecánico Estricto y Curaduría de GIFs</strong>
+            <strong>Es el corazón de control de calidad del software:</strong> si el atleta solicita un grupo muscular exclusivo (como Pecho), el filtro purga cualquier ejercicio de grupos no solicitados (como hombros o piernas). A su vez, realiza un <strong>mapeo determinístico 1:1</strong> entre el nombre del ejercicio, el músculo agonista y su <strong>GIF animado verificado</strong>, eliminando cualquier discrepancia visual o alucinación.
+          </div>
+          <div class="step-card">
+            <strong><span class="step-badge">SUBPROCESO 2.4</span> Programación y Supercompensación (48-72h)</strong>
+            El planificador distribuye la rutina en <strong>3 días clave (Lunes, Miércoles y Viernes)</strong>. Esto cumple el principio de recuperación neuromuscular, garantizando 48 a 72 horas de descanso entre estímulos del mismo grupo muscular para maximizar resultados y prevenir fatiga articular.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(index) {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.panel');
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+      panels.forEach((p, i) => {
+        p.classList.toggle('active', i === index);
+      });
+    }
+  </script>
+</body>
+</html>
