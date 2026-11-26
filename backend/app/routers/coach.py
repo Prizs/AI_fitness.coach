@@ -347,6 +347,8 @@ class ChatMessage(BaseModel):
     today_routine: dict | None = Field(default=None)
     weekly_schedule: list | dict | None = Field(default=None)
     has_active_plan: bool | None = Field(default=False)
+    is_plan_expired: bool | None = Field(default=False)
+    expired_cycle_range: str | None = Field(default=None)
     today_has_workout: bool | None = Field(default=False)
     today_is_completed: bool | None = Field(default=False)
     today_title: str | None = Field(default=None)
@@ -1196,6 +1198,54 @@ def _is_today_workout_query(message: str) -> bool:
     ))
 
 
+def _is_weekly_routine_status_inquiry(message: str) -> bool:
+    """Detecta si el usuario está consultando de forma analítica el estado de su rutina semanal
+    o preguntando si tiene o no tiene rutinas asignadas/programadas para esta semana."""
+    msg = (message or "").lower()
+
+    # Si contiene una orden imperativa directa de creación o generación, no es mera consulta de estado
+    creation_imperatives = (
+        "crea", "creame", "créame", "diseña", "diseñame", "diseñame", "arma", "armame", "ármame",
+        "haz", "hazme", "ponme", "generame", "genérame", "quiero que me hagas", "quiero que me crees",
+        "quiero que me armes", "quiero que me diseñes", "planificame", "planifícame"
+    )
+    if any(re.search(rf"\b{ci}\b", msg) for ci in creation_imperatives):
+        return False
+
+    # 1. Frases explícitas de indagación de estado / duda sobre existencia de rutina:
+    status_phrases = (
+        "sabes cual es la rutina", "sabes cuál es la rutina",
+        "sabes que rutina tengo", "sabes qué rutina tengo",
+        "que rutina tengo para esta semana", "qué rutina tengo para esta semana",
+        "que rutina tengo esta semana", "qué rutina tengo esta semana",
+        "cual es la rutina que tengo para esta semana", "cuál es la rutina que tengo para esta semana",
+        "cual es la rutina que tengo esta semana", "cuál es la rutina que tengo esta semana",
+        "cual es mi rutina para esta semana", "cuál es mi rutina para esta semana",
+        "cual es mi rutina esta semana", "cuál es mi rutina esta semana",
+        "tengo alguna rutina esta semana", "tengo alguna rutina para esta semana",
+        "tengo rutina esta semana", "tengo rutina para esta semana",
+        "tengo rutinas esta semana", "tengo rutinas para esta semana",
+        "tengo rutina asignada", "tengo plan asignado", "tengo un plan esta semana",
+        "tengo plan para esta semana", "tengo plan activo", "tengo rutina activa",
+        "o no tengo rutinas", "o no tengo rutina", "o no tengo nada", "o no tengo plan",
+        "si tengo rutina o no", "si tengo alguna rutina o no", "si tengo rutinas o no",
+        "revisar si tengo rutina", "ver si tengo rutina", "saber si tengo rutina",
+        "saber que rutina tengo", "saber qué rutina tengo"
+    )
+    if any(p in msg for p in status_phrases):
+        return True
+
+    # 2. Coincidencias flexibles y tolerancia a tipeos (ej: "uqe tnego", "rtina", etc.)
+    has_ask = any(k in msg for k in ("sabes", "saber", "tengo", "tnego", "hay", "cual es", "cuál es", "que tengo", "qué tengo", "revisar", "ver", "consultar"))
+    has_routine = any(k in msg for k in ("rutina", "rtina", "rutinas", "plan", "entrenamiento", "entrenamientos"))
+    has_week_or_doubt = any(k in msg for k in ("esta semana", "para esta semana", "este ciclo", "o no tengo", "o no", "asignad", "programad", "activ", "vigente"))
+
+    if has_ask and has_routine and has_week_or_doubt:
+        return True
+
+    return False
+
+
 def _is_next_cycle_inquiry(message: str) -> bool:
     """Detecta si el usuario esta abriendo dialogo exploratorio sobre el proximo ciclo de entrenamiento."""
     msg = (message or "").lower()
@@ -1287,7 +1337,7 @@ def _is_explicit_routine_request(message: str, history: list = None) -> bool:
     """Detecta si el usuario está pidiendo explícitamente generar o ver un plan o rutina."""
     msg = (message or "").lower()
 
-    if _is_today_workout_query(msg) or _is_next_cycle_inquiry(msg) or _is_full_rest_or_vacation_request(msg):
+    if _is_today_workout_query(msg) or _is_next_cycle_inquiry(msg) or _is_full_rest_or_vacation_request(msg) or _is_weekly_routine_status_inquiry(msg):
         return False
 
     # Continuidad conversacional: Si responde a un pre-chequeo de salud/energía tras haber solicitado rutina
@@ -6290,6 +6340,94 @@ Retorna SOLO JSON."""
             "fatigue_detected": False,
         }
 
+    # 1.1 Consulta analítica sobre el estado de la rutina semanal (ej: "¿Sabes cuál es la rutina que tengo para esta semana o no tengo rutinas?")
+    if _is_weekly_routine_status_inquiry(payload.message):
+        import datetime
+        now = datetime.date.today()
+        user_name_str = payload.user_name or "Freddy"
+        has_plan = bool(payload.has_active_plan and not payload.is_plan_expired)
+
+        # Si NO tiene plan activo o el ciclo ha caducado:
+        if not has_plan:
+            curr_mon = now - datetime.timedelta(days=now.weekday())
+            prev_mon = curr_mon - datetime.timedelta(days=7)
+            prev_sun = prev_mon + datetime.timedelta(days=6)
+            default_expired_range = f"{prev_mon.day:02d}/{prev_mon.month:02d} al {prev_sun.day:02d}/{prev_sun.month:02d}"
+            expired_range = payload.expired_cycle_range or default_expired_range
+
+            reply_text = (
+                f"¡Hola, {user_name_str}! 👋 He analizado tu perfil y cronograma deportivo:\n\n"
+                f"Actualmente **no tienes ninguna rutina activa programada para esta semana** "
+                f"(tu ciclo anterior culminó el **{expired_range}** y ha caducado).\n\n"
+                f"Tu planificación se encuentra totalmente disponible y lista para comenzar de nuevo. "
+                f"¿Cómo te sientes física y anímicamente para iniciar esta semana? "
+                f"Si estás listo para arrancar, cuéntame: **¿con cuántos días dispones** (por ejemplo 3 días: Lunes, Miércoles y Viernes) "
+                f"y **qué grupo muscular o enfoque te gustaría priorizar**?"
+            )
+            quick_replies = [
+                "🗓️ Armar Plan Semanal (3 días)",
+                "💪 Tren Superior y Torso",
+                "🦵 Piernas y Glúteos",
+                "🧘 Semana de Descarga (Deload)"
+            ]
+            return {
+                "provider": "coach_direct",
+                "reply": reply_text,
+                "category": "Estado de Planificación Semanal",
+                "duration_weeks": 4,
+                "rest_between_sets_sec": 60,
+                "progression_rule": "Monitorea tu técnica y respeta los descansos de 48-72h.",
+                "extracted_equipment": None,
+                "suggest_questionnaire": False,
+                "has_plan": False,
+                "structured_plan": None,
+                "quick_replies": quick_replies,
+                "recommended_intensity": effective_intensity,
+                "fatigue_detected": False,
+            }
+        else:
+            active_range = (
+                f"{payload.active_plan_start} al {payload.active_plan_end}"
+                if (payload.active_plan_start and payload.active_plan_end)
+                else "esta semana"
+            )
+            training_days_str = ", ".join(payload.active_training_days or ["tus días programados"])
+            today_day = payload.today_day_name or "hoy"
+            today_info = (
+                f"tienes programada tu sesión de **{payload.today_title or 'Entrenamiento'}**"
+                if payload.today_has_workout
+                else "tienes asignado un **Día de Descanso y Recuperación Muscular (48-72h)**"
+            )
+
+            reply_text = (
+                f"¡Hola, {user_name_str}! 👋 Sí, revisando tu sistema **tienes una planificación activa vigente** "
+                f"para el ciclo del **{active_range}**.\n\n"
+                f"• **Días de entrenamiento:** {training_days_str}.\n"
+                f"• **Para hoy {today_day}:** {today_info}.\n\n"
+                f"¿Deseas repasar los ejercicios programados para hoy o prefieres realizar algún ajuste en tu cronograma?"
+            )
+            quick_replies = [
+                "🏋️ Ver ejercicios de hoy",
+                "🗓️ Ver cronograma semanal",
+                "🔄 Modificar días de entreno",
+                "📋 Completar mi estado de salud"
+            ]
+            return {
+                "provider": "coach_direct",
+                "reply": reply_text,
+                "category": "Estado de Planificación Semanal",
+                "duration_weeks": 4,
+                "rest_between_sets_sec": 60,
+                "progression_rule": "Monitorea tu técnica y respeta los descansos de 48-72h.",
+                "extracted_equipment": None,
+                "suggest_questionnaire": False,
+                "has_plan": False,
+                "structured_plan": None,
+                "quick_replies": quick_replies,
+                "recommended_intensity": effective_intensity,
+                "fatigue_detected": False,
+            }
+
     # 2. Consulta exploratoria sobre el Próximo Ciclo (ej: "Quiero diseñar un plan para el próximo ciclo")
     if _is_next_cycle_inquiry(payload.message):
         import datetime
@@ -7019,6 +7157,12 @@ REGLAS OBLIGATORIAS DE DISEÑO, BIOMECÁNICA Y PERIODIZACIÓN:
      * Enfatiza el principio de adherencia: la pérdida de grasa sostenida depende directamente de completar los ejercicios programados.
      * Si el atleta omitió o dejó ejercicios por alto en días anteriores, menciónalo constructivamente como una oportunidad de recuperación sin culpa y guíalo para retomar su siguiente sesión programada con la técnica correcta.
 
+8. REGLA DE VERACIDAD ANALÍTICA Y PREGUNTA DE ESTADO DE RUTINA:
+   - Si el usuario te pregunta si tiene o no una rutina asignada esta semana (ej. "¿Sabes cuál es la rutina que tengo para esta semana o no tengo rutinas?"):
+     * Revisa estrictamente el estado del plan. Si no tiene plan activo o su ciclo caducó: ESTÁ TERMINANTEMENTE PROHIBIDO inventar que tiene una rutina o decir "Claro que sí, ¡tienes una planificación semanal lista!" y generar un plan no solicitado.
+     * Debes responder con total veracidad analítica: que actualmente no tiene ninguna rutina activa programada para esta semana porque su ciclo anterior culminó y caducó, y preguntarle cómo se siente física y anímicamente para iniciar esta semana y qué días/áreas desea trabajar.
+     * En ese caso debes devolver obligatoriamente "has_plan": false y "structured_plan": null.
+
 Retorna EXCLUSIVAMENTE un objeto JSON válido con esta estructura exacta:
 {{
   "reply": "Respuesta conversacional clara acorde a la zona solicitada ({requested_focus or 'general'}) y nivel de intensidad ({effective_intensity})",
@@ -7570,7 +7714,7 @@ def chat_with_coach(payload: ChatMessage):
             focus_req = _detect_requested_focus(payload)
             int_hint = "alta" if ("alta" in eff_int.lower() or "avanzado" in eff_int.lower()) else ("baja" if ("baja" in eff_int.lower() or "principiante" in eff_int.lower()) else "media")
             
-            is_routine = (_is_explicit_routine_request(payload.message, payload.history) or (payload.message or "").startswith("🤖")) and not _is_today_workout_query(payload.message) and not _is_next_cycle_inquiry(payload.message) and not _is_full_rest_or_vacation_request(payload.message)
+            is_routine = (_is_explicit_routine_request(payload.message, payload.history) or (payload.message or "").startswith("🤖")) and not _is_today_workout_query(payload.message) and not _is_next_cycle_inquiry(payload.message) and not _is_full_rest_or_vacation_request(payload.message) and not _is_weekly_routine_status_inquiry(payload.message)
 
             if is_routine:
                 diverse_exs = _generate_diverse_session(focus_req or "piernas", int_hint, seed=int(time.time()) % 1000, is_no_equipment=is_no_eq)

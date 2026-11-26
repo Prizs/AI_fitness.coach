@@ -786,19 +786,38 @@ class _CoachScreenState extends State<CoachScreen> {
       final sunday = monday.add(const Duration(days: 6));
       final nextMonday = monday.add(const Duration(days: 7));
       final formatDate = (DateTime d) => '${d.day}/${d.month}/${d.year}';
-      final hasPlan = WeeklyPlanService.instance.hasActivePlan;
+      final planService = WeeklyPlanService.instance;
+      final hasPlan = planService.hasActivePlan;
+      final isExpired = planService.isPlanExpired;
+      final String? expiredRange = planService.week?['cycle_range_str']?.toString() ??
+          planService.week?['date_range']?.toString() ??
+          planService.cycleDateRangeStr;
       final startStr = hasPlan ? formatDate(monday) : null;
       final endStr = hasPlan ? formatDate(sunday) : null;
       final nextStartStr = hasPlan ? formatDate(nextMonday) : null;
-      final activeDays = hasPlan ? WeeklyPlanService.instance.activeTrainingDayNames : <String>[];
+      final activeDays = hasPlan ? planService.activeTrainingDayNames : <String>[];
       const storage = FlutterSecureStorage();
       final userKey = 'user_equipment_${profile?.cedula ?? "default"}';
       final savedEquipment = await storage.read(key: userKey) ?? await storage.read(key: 'user_equipment');
 
-      final today = WeeklyPlanService.instance.today;
+      final today = planService.today;
+      final bool todayHasWorkout = (today != null && (today['exercises'] as List?)?.isNotEmpty == true);
+      final bool todayIsCompleted = planService.completedDays.contains(planService.todayIndex);
+      final String? todayTitle = (today?['title'] ?? today?['focus'])?.toString();
+      final List<String> todayExercises = (today?['exercises'] as List?)
+              ?.map((e) => (e is Map ? (e['name'] ?? '').toString() : e.toString()))
+              .where((s) => s.isNotEmpty)
+              .toList() ??
+          [];
+      final bool todayIsHome = planService.isTodayHomeWorkout;
+      final String todayDayName = planService.todayName;
+      final userName = (profile != null && profile.name.trim().isNotEmpty)
+          ? '${profile.name} ${profile.lastName}'.trim()
+          : (profile?.name ?? 'Freddy');
+
       final todayRoutine = today != null
           ? {
-              'day_name': WeeklyPlanService.instance.todayName,
+              'day_name': planService.todayName,
               'is_rest': (today['exercises'] as List?)?.isEmpty ?? true,
               'focus': today['focus'] ?? today['title'] ?? 'Entrenamiento',
               'exercises': today['exercises'] ?? [],
@@ -806,7 +825,7 @@ class _CoachScreenState extends State<CoachScreen> {
             }
           : null;
 
-      final weeklySchedule = WeeklyPlanService.instance.days.map((d) => {
+      final weeklySchedule = planService.days.map((d) => {
             'day': d['weekday_name'] ?? '',
             'focus': d['focus'] ?? d['title'] ?? 'Descanso activo',
             'is_training': (d['exercises'] as List?)?.isNotEmpty == true,
@@ -822,6 +841,7 @@ class _CoachScreenState extends State<CoachScreen> {
             body: jsonEncode({
               'message': text,
               'history': history,
+              'user_name': userName,
               'cedula': profile?.cedula,
               'user_id': profile?.cedula,
               'user_goal': WeeklyPlanService.instance.userGoal,
@@ -845,6 +865,15 @@ class _CoachScreenState extends State<CoachScreen> {
               'next_cycle_start': nextStartStr,
               'active_training_days': activeDays,
               'equipment_details': savedEquipment,
+              'has_active_plan': hasPlan,
+              'is_plan_expired': isExpired,
+              'expired_cycle_range': expiredRange,
+              'today_has_workout': todayHasWorkout,
+              'today_is_completed': todayIsCompleted,
+              'today_title': todayTitle,
+              'today_exercises': todayExercises,
+              'today_day_name': todayDayName,
+              'today_is_home': todayIsHome,
               'today_routine': todayRoutine,
               'weekly_schedule': weeklySchedule,
             }),
