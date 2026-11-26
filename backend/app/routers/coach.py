@@ -6396,11 +6396,11 @@ Retorna SOLO JSON."""
                 f"(tu ciclo anterior culminó el **{expired_range}** y ha caducado).\n\n"
                 f"Tu planificación se encuentra totalmente disponible y lista para comenzar de nuevo. "
                 f"¿Cómo te sientes física y anímicamente para iniciar esta semana? "
-                f"Si estás listo para arrancar, cuéntame: **¿con cuántos días dispones** (por ejemplo 3 días: Lunes, Miércoles y Viernes) "
-                f"y **qué grupo muscular o enfoque te gustaría priorizar**?"
+                f"Si estás listo para arrancar, podemos estructurar tu **Plan Semanal completo (Lunes a Viernes)** alternando grupos musculares para una recuperación óptima, "
+                f"o enfocar en las áreas específicas que desees priorizar."
             )
             quick_replies = [
-                "🗓️ Armar Plan Semanal (3 días)",
+                "🗓️ Plan Semanal (Lunes a Viernes)",
                 "💪 Tren Superior y Torso",
                 "🦵 Piernas y Glúteos",
                 "🧘 Semana de Descarga (Deload)"
