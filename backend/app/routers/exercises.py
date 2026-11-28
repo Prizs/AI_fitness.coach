@@ -232,7 +232,7 @@ CURATED_BY_INTENSITY = [
     # 3. Fondos de Tríceps (Chair Dips / Bench Dips)
     {
         "match_any": ("fondo de triceps", "fondos de triceps", "fondos en silla", "fondo en silla", "fondos entre bancos", "bench dip", "chair dip", "triceps dip"),
-        "exclude_any": ("paralelas con lastre", "fondos en paralelas", "chest dip", "fondos de pecho", "pecho", "pectoral", "pectoral inferior", "fondos para pectoral"),
+        "exclude_any": ("paralelas con lastre", "fondos en paralelas", "chest dip", "fondos de pecho", "pecho", "pectoral", "pectoral inferior", "fondos para pectoral", "en escalon", "en escalón", "en suelo"),
         "gifs": {
             "baja": "triceps/bench-dip-knees-bent.gif",
             "media": "triceps/bench-dip-on-floor.gif",

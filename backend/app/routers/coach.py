@@ -885,23 +885,26 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
         is_single_exclusive = any(k in t for k in (
             "unicamente", "únicamente", "solamente", "solo de", "exclusivo", "exclusivamente",
             "100% de", "100% solo", "nada mas", "nada más", "no quiero nada de otros", "no quiero otros",
-            "sin otros", "pura pierna", "puro pecho", "solo pierna", "solo pecho", "solo hombro",
-            "solo espalda", "solo bicep", "solo tricep", "solo core"
+            "sin otros", "pura pierna", "puro pecho", "solo pierna", "solo piernas", "solo pecho", "solo hombro",
+            "solo hombros", "solo espalda", "solo bicep", "solo biceps", "solo bíceps", "solo tricep", "solo triceps", "solo tríceps", "solo core",
+            "solo gluteo", "solo glúteo", "solo gluteos", "solo glúteos", "solo cuadriceps", "solo cuádriceps",
+            "solo femoral", "solo femorales", "solo isquio", "solo isquios", "solo pantorrilla", "solo pantorrillas", "solo gemelos",
+            "solo brazo", "solo brazos"
         ))
         if is_single_exclusive:
-            if has_legs and not (has_pecho or has_espalda or has_hombros):
+            if has_legs and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
                 return "piernas"
-            if has_pecho and not (has_espalda or has_legs or has_hombros):
+            if has_pecho and not (has_espalda or has_legs or has_hombros or has_triceps or has_biceps):
                 return "pecho"
-            if has_espalda and not (has_pecho or has_legs or has_hombros):
+            if has_espalda and not (has_pecho or has_legs or has_hombros or has_triceps or has_biceps):
                 return "espalda"
-            if has_hombros and not (has_pecho or has_legs or has_espalda):
+            if has_hombros and not (has_pecho or has_legs or has_espalda or has_triceps or has_biceps):
                 return "hombros"
-            if has_biceps and not (has_pecho or has_espalda or has_legs):
+            if has_biceps and not (has_pecho or has_espalda or has_legs or has_hombros or has_triceps):
                 return "biceps"
-            if has_triceps and not (has_pecho or has_espalda or has_legs):
+            if has_triceps and not (has_pecho or has_espalda or has_legs or has_hombros or has_biceps):
                 return "triceps"
-            if has_core and not (has_pecho or has_espalda or has_legs):
+            if has_core and not (has_pecho or has_espalda or has_legs or has_hombros or has_triceps or has_biceps):
                 return "core"
             if has_quads:
                 return "cuadriceps"
@@ -1020,7 +1023,7 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
         )) or (detected_zone in ("rodilla", "tobillo", "pie"))
         if has_calves and not is_pain_report and not any(w in t_clean for w in ("pierna", "piernas", "tren inferior", "pecho", "espalda", "core", "abdomen")):
             return "pantorrillas_pies"
-        if (has_calves and is_pain_report) or (detected_zone in ("rodilla", "tobillo", "pie") and not (has_pecho or has_espalda or has_hombros or has_core)):
+        if has_calves and is_pain_report:
             return "solo_tren_superior"
 
         # Sub-áreas aisladas de pierna
@@ -3902,7 +3905,7 @@ GLUTES_POOLS = {
 CALISTHENIC_TRICEPS_POOL = [
     {"name": "Fondos de tríceps en silla con rodillas flexionadas (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombros", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
     {"name": "Extensiones de tríceps contra pared con apoyo de antebrazos (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 3, "reps": "12-15"},
-    {"name": "Flexiones cerradas con apoyo en pared para tríceps (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Flexiones diamante con rodillas apoyadas para tríceps (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral interior", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
     {"name": "Fondos de tríceps en escalón bajo o suelo (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
     {"name": "Extensiones de tríceps en suelo con apoyo en rodillas (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Core", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
     {"name": "Fondos de tríceps en silla o borde de cama (Chair Dips) (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombros", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
@@ -4278,31 +4281,8 @@ def _normalize_exercises(
             f_norm = (requested_focus or "").lower()
             ex_txt = (clean_name + " " + primary).lower()
 
-            if affected_zone in ("rodilla", "tobillo", "pie"):
-                if any(k in ex_txt for k in ("core", "abdom", "plank", "crunch", "abduc")):
-                    cand_pool = CORE_POOLS.get(intensity_hint, [])
-                elif any(k in ex_txt for k in ("pecho", "pectoral", "tricep")):
-                    cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
-                elif any(k in ex_txt for k in ("espalda", "dorsal", "remo", "bicep")):
-                    cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
-                else:
-                    cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-
-            elif f_norm in ("espalda_hombros", "hombros_espalda") or ("espalda" in f_norm and "hombro" in f_norm):
-                cand_pool = (CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL) if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", "")) or _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-                if not cand_pool:
-                    cand_pool = CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL
-            elif f_norm in ("piernas_hombros", "hombros_piernas") or ("pierna" in f_norm and "hombro" in f_norm):
-                sh_cands = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-                pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
-                cand_pool = pure_legs + sh_cands
-            elif f_norm in ("pecho_femorales", "femorales_pecho") or ("pecho" in f_norm and "femoral" in f_norm):
-                ch_cands = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
-                fem_cands = [e for e in leg_pool if _is_femoral_exercise(e["name"], e.get("primary_muscle", ""))]
-                cand_pool = ch_cands + fem_cands
-
-            # Aislamiento Anatómico Estricto por Grupo Solicitado
-            elif f_norm in ("triceps", "solo_triceps") or _is_triceps_exercise(clean_name, primary):
+            # Aislamiento Anatómico Estricto por Grupo Solicitado (Prioridad Absoluta: CERO contaminación)
+            if f_norm in ("triceps", "solo_triceps") or _is_triceps_exercise(clean_name, primary):
                 cand_pool = CALISTHENIC_TRICEPS_POOL if is_no_equipment else (GYM_TRICEPS_POOL + CALISTHENIC_TRICEPS_POOL)
             elif f_norm in ("biceps", "solo_biceps") or _is_biceps_exercise(clean_name, primary):
                 cand_pool = CALISTHENIC_BICEPS_POOL if is_no_equipment else (GYM_BICEPS_POOL + CALISTHENIC_BICEPS_POOL)
@@ -4321,10 +4301,30 @@ def _normalize_exercises(
             elif f_norm in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas") or _is_calf_exercise(clean_name, primary):
                 cand_pool = CALVES_FEET_POOLS.get(intensity_hint, CALVES_FEET_POOLS["media"])
             elif f_norm in ("piernas", "solo_piernas", "pierna", "solo_pierna") or any(k in f_norm for k in ("pierna", "cuadricep", "femoral")):
-                # CERO GLÚTEOS en piernas puras
                 pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
                 extra_legs = [e for e in (LEGS_DAY_A_POOLS.get(intensity_hint, []) + LEGS_DAY_B_POOLS.get(intensity_hint, [])) if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
                 cand_pool = pure_legs + extra_legs
+            elif f_norm in ("espalda_hombros", "hombros_espalda") or ("espalda" in f_norm and "hombro" in f_norm):
+                cand_pool = (CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL) if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", "")) or _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+                if not cand_pool:
+                    cand_pool = CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL
+            elif f_norm in ("piernas_hombros", "hombros_piernas") or ("pierna" in f_norm and "hombro" in f_norm):
+                sh_cands = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+                pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
+                cand_pool = pure_legs + sh_cands
+            elif f_norm in ("pecho_femorales", "femorales_pecho") or ("pecho" in f_norm and "femoral" in f_norm):
+                ch_cands = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
+                fem_cands = [e for e in leg_pool if _is_femoral_exercise(e["name"], e.get("primary_muscle", ""))]
+                cand_pool = ch_cands + fem_cands
+            elif affected_zone in ("rodilla", "tobillo", "pie"):
+                if any(k in ex_txt for k in ("core", "abdom", "plank", "crunch", "abduc")):
+                    cand_pool = CORE_POOLS.get(intensity_hint, [])
+                elif any(k in ex_txt for k in ("pecho", "pectoral", "tricep")):
+                    cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
+                elif any(k in ex_txt for k in ("espalda", "dorsal", "remo", "bicep")):
+                    cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
+                else:
+                    cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
             elif "superior" in f_norm or "torso" in f_norm:
                 cand_pool = UPPER_BODY_POOLS.get(intensity_hint, [])
             else:
@@ -8105,6 +8105,13 @@ Devuelve SOLO JSON."""
             "💪 Rutina de Tren Superior",
             "🔥 Rutina Cardio HIIT & Core",
         ]
+
+    if is_no_equipment and "modalidad en casa" not in reply_str.lower() and not is_rest_request and has_plan:
+        reply_str += (
+            "\n\n🏠 **Modalidad en Casa (100% Sin Equipo):**\n"
+            "He adaptado toda tu rutina para realizar cómodamente en casa utilizando exclusivamente tu peso corporal "
+            "y elementos cotidianos (como silla firme, suelo o colchoneta), garantizando un estímulo muscular seguro y óptimo sin necesidad de pesas ni máquinas de gimnasio."
+        )
 
     return {
         "provider": provider_name,
