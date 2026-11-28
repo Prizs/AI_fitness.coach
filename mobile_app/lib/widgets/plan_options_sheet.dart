@@ -86,6 +86,14 @@ class _PlanOptionsFormState extends State<_PlanOptionsForm> {
             _promptController.text = text;
           }
         });
+      } else {
+        setState(() {
+          if (field == 'molestia' && _molestiaController.text.startsWith('Transcribiendo')) {
+            _molestiaController.clear();
+          } else if (_promptController.text.startsWith('Transcribiendo')) {
+            _promptController.clear();
+          }
+        });
       }
       return;
     }

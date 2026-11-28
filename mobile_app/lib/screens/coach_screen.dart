@@ -503,16 +503,22 @@ class _CoachScreenState extends State<CoachScreen> {
         });
       }
       final recognizedText = await VoiceService.instance.stopListening();
-      final textToSend = recognizedText.isNotEmpty ? recognizedText : _controller.text.trim();
+      final textToSend = (recognizedText.isNotEmpty && !recognizedText.startsWith('Transcribiendo'))
+          ? recognizedText
+          : (!(_controller.text.trim().startsWith('Transcribiendo')) ? _controller.text.trim() : '');
 
-      if (textToSend.isNotEmpty && !textToSend.startsWith('Transcribiendo')) {
+      if (textToSend.isNotEmpty) {
         _controller.clear();
         _sendMessage(textToSend);
       } else {
-        if (mounted && textToSend.isEmpty) {
+        if (mounted) {
+          _controller.clear();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('ℹ️ No se detectó voz. Vuelve a pulsar el micrófono para intentar de nuevo.'),
+              content: Text(
+                'ℹ️ No se detectó voz o audio nítido. Vuelve a pulsar el micrófono para hablar.',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              ),
               backgroundColor: Color(0xFF16253B),
               behavior: SnackBarBehavior.floating,
               duration: Duration(seconds: 3),

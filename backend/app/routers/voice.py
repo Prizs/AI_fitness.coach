@@ -1,10 +1,10 @@
 import base64
 import os
+import httpx
 from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-import google.generativeai as genai
 
 load_dotenv(Path(__file__).resolve().parents[3] / ".env")
 
@@ -26,71 +26,112 @@ SYSTEM_INSTRUCTION = (
 
 @router.post("/transcribe")
 async def transcribe_audio(payload: TranscribeRequest):
-    api_key = os.getenv("GEMINI_API_KEY", "")
+    api_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
     if not api_key:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY no configurado")
 
-    if not payload.audio_base64 or len(payload.audio_base64.strip()) < 50:
-        return {"text": "", "warning": "Audio vacío"}
+    clean_b64 = (payload.audio_base64 or "").strip()
+    if "," in clean_b64:
+        clean_b64 = clean_b64.split(",", 1)[1].strip()
+
+    if len(clean_b64) < 50:
+        return {"text": "", "warning": "Audio vacío", "success": True}
 
     try:
-        audio_bytes = base64.b64decode(payload.audio_base64)
+        audio_bytes = base64.b64decode(clean_b64)
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Error decodificando audio base64: {e}")
 
-    # Si el archivo tiene menos de 2500 bytes (~0.2 segundos), se considera silencio o clic accidental
-    if len(audio_bytes) < 2500:
-        return {"text": "", "warning": "Audio demasiado corto"}
+    # Si el archivo tiene menos de 1000 bytes (~0.1 segundos), se considera silencio
+    if len(audio_bytes) < 1000:
+        return {"text": "", "warning": "Audio demasiado corto", "success": True}
 
     mime = payload.mime_type.split(";")[0].strip() or "audio/webm"
 
-    try:
-        genai.configure(api_key=api_key)
-        audio_part = {
-            "mime_type": mime,
-            "data": audio_bytes,
+    configured_model = (os.environ.get("GEMINI_MODEL") or "").strip()
+    candidates = []
+    if configured_model and "2.5-flash" not in configured_model:
+        candidates.append(configured_model)
+    candidates.extend([
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+    ])
+    candidates = list(dict.fromkeys(candidates))
+
+    prompt = (
+        "Transcribe el audio del usuario con máxima exactitud en español. "
+        "Si no hay voz comprensible o es solo silencio o ruido, responde únicamente: SILENCIO."
+    )
+
+    request_payload = {
+        "contents": [
+            {
+                "parts": [
+                    {
+                        "inline_data": {
+                            "mime_type": mime,
+                            "data": clean_b64,
+                        }
+                    },
+                    {
+                        "text": prompt,
+                    }
+                ]
+            }
+        ],
+        "systemInstruction": {
+            "parts": [
+                {
+                    "text": SYSTEM_INSTRUCTION
+                }
+            ]
+        },
+        "generationConfig": {
+            "temperature": 0.0,
         }
-        prompt = "Transcribe el audio del usuario con máxima exactitud:"
+    }
 
-        configured_model = (os.environ.get("GEMINI_MODEL") or "").strip()
-        raw_candidates = [configured_model] if (configured_model and "2.5-flash" not in configured_model) else []
-        raw_candidates.extend(["gemini-3.1-flash-lite", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.8-flash"])
-        candidates = list(dict.fromkeys(raw_candidates))
+    raw_text = ""
+    last_err = None
 
-        raw_text = ""
-        last_err = None
-        for model_name in candidates:
-            try:
-                model = genai.GenerativeModel(
-                    model_name,
-                    generation_config={"temperature": 0.0},
-                    system_instruction=SYSTEM_INSTRUCTION,
-                )
-                response = model.generate_content([audio_part, prompt])
-                raw_text = (response.text or "").strip()
-                break
-            except Exception as ex:
-                last_err = ex
-                continue
-        else:
-            if last_err:
-                raise last_err
+    for model_name in candidates:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.post(url, json=request_payload)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    candidates_res = data.get("candidates") or []
+                    if candidates_res:
+                        parts = candidates_res[0].get("content", {}).get("parts", [])
+                        if parts and "text" in parts[0]:
+                            raw_text = parts[0]["text"].strip()
+                            break
+                else:
+                    print(f"[VOICE] Modelo {model_name} HTTP {resp.status_code}: {resp.text[:120]}")
+        except Exception as ex:
+            last_err = ex
+            print(f"[VOICE] Error intentando {model_name}: {ex}")
+            continue
 
-        # Filtrar respuestas vacías o indicadoras de silencio
-        upper_text = raw_text.upper().strip(" .;,")
-        if not raw_text or upper_text in ("SILENCIO", "[VACIO]", "VACIO", "SIN AUDIO", "NO AUDIO"):
-            return {"text": "", "success": True}
+    if not raw_text and last_err:
+        print(f"[VOICE] Fallaron todos los modelos candidatos: {last_err}")
+        return {"text": "", "error": str(last_err), "success": False}
 
-        # Limpiar posibles comillas envolventes
-        if raw_text.startswith('"') and raw_text.endswith('"') and len(raw_text) > 1:
-            raw_text = raw_text[1:-1].strip()
+    # Filtrar respuestas vacías o indicadoras de silencio
+    upper_text = raw_text.upper().strip(" .;,")
+    if not raw_text or upper_text in ("SILENCIO", "[VACIO]", "VACIO", "SIN AUDIO", "NO AUDIO"):
+        return {"text": "", "success": True}
 
-        # Protección extra contra alucinaciones conocidas de corpora de entrenamiento
-        lower = raw_text.lower()
-        if "propiedades inmobiliarias" in lower or "bienes raíces" in lower or "subtítulos por" in lower:
-            return {"text": "", "warning": "Alucinación filtrada", "success": True}
+    # Limpiar comillas envolventes
+    if raw_text.startswith('"') and raw_text.endswith('"') and len(raw_text) > 1:
+        raw_text = raw_text[1:-1].strip()
 
-        return {"text": raw_text, "success": True}
-    except Exception as e:
-        print(f"[VOICE] Error transcribiendo audio: {e}")
-        return {"text": "", "error": str(e), "success": False}
+    # Protección contra alucinaciones conocidas
+    lower = raw_text.lower()
+    if "propiedades inmobiliarias" in lower or "bienes raíces" in lower or "subtítulos por" in lower:
+        return {"text": "", "warning": "Alucinación filtrada", "success": True}
+
+    return {"text": raw_text, "success": True}

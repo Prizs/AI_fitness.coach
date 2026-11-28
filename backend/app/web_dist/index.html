@@ -281,14 +281,15 @@
 
             const mime = this.mediaRecorder.mimeType || 'audio/webm';
             const blob = new Blob(this.audioChunks, { type: mime });
-            if (blob.size < 2500) {
+            if (blob.size < 1000) {
+              if (this.onResultCb) this.onResultCb('');
               return finish('');
             }
 
             if (this.onResultCb) this.onResultCb('Transcribiendo nota de voz...');
 
             this._blobToBase64(blob).then((b64) => {
-              const url = (this.apiBaseUrl || window.location.origin) + '/api/voice/transcribe';
+              const url = '/api/voice/transcribe';
               fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -296,13 +297,15 @@
               }).then(r => r.json()).then(data => {
                 const aiText = (data && data.text) ? data.text.trim() : '';
                 this.transcript = aiText;
-                if (aiText && this.onResultCb) this.onResultCb(aiText);
+                if (this.onResultCb) this.onResultCb(aiText);
                 finish(aiText);
               }).catch(err => {
                 console.error('Error al transcribir en backend:', err);
+                if (this.onResultCb) this.onResultCb('');
                 finish('');
               });
             }).catch(err => {
+              if (this.onResultCb) this.onResultCb('');
               finish('');
             });
 

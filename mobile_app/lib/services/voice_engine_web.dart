@@ -58,9 +58,7 @@ class VoiceEngineImpl implements VoiceEngine {
 
     final onDoneJs = (dynamic result) {
       final res = result?.toString() ?? '';
-      if (res.isNotEmpty) {
-        _lastText = res;
-      }
+      _lastText = res;
       if (!completer.isCompleted) {
         completer.complete(_lastText.trim());
       }
@@ -83,7 +81,12 @@ class VoiceEngineImpl implements VoiceEngine {
     // Esperar respuesta (con salvaguarda de 15 segundos)
     return completer.future.timeout(
       const Duration(seconds: 15),
-      onTimeout: () => _lastText.trim(),
+      onTimeout: () {
+        if (_lastText.startsWith('Transcribiendo')) {
+          _lastText = '';
+        }
+        return _lastText.trim();
+      },
     );
   }
 
