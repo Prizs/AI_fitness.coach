@@ -467,7 +467,7 @@ CLINICAL_INJURY_PROFILES = {
             "Hombro": "Sentadilla asistida con peso corporal",
         },
         "quick_replies": [
-            "🦵 Rutina de Piernas y Glúteos (Cero hombro)",
+            "🦵 Rutina de Piernas (Cero hombro)",
             "🧘 Core y Abdomen en Suelo",
             "🏃 Cardio Suave sin Impacto",
             "📅 Añadir al Cronograma",
@@ -542,7 +542,7 @@ CLINICAL_INJURY_PROFILES = {
         },
         "quick_replies": [
             "💪 Rutina con Cabeza y Espalda Apoyadas",
-            "🦵 Piernas y Glúteos (Mirada neutra)",
+            "🦵 Piernas (Mirada neutra)",
             "🧘 Relajación Cervical y Descanso",
         ]
     },
@@ -4766,13 +4766,33 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("piernas", "solo_piernas", "piernas_gluteos"):
+            elif requested_focus in ("piernas", "solo_piernas"):
                 day_titles = [
-                    f"Piernas: Cuádriceps, Sentadillas y Fuerza ({badge_lbl})",
-                    f"Piernas: Isquiotibiales, Femoral y Cadena Posterior ({badge_lbl})",
-                    f"Piernas: Glúteos, Puentes y Aislamiento ({badge_lbl})",
-                    f"Piernas: Fuerza Unipodal, Búlgaras y Pantorrillas ({badge_lbl})",
-                    f"Piernas: Potencia Funcional, Bombeo y Movilidad ({badge_lbl})",
+                    f"Piernas: Cuádriceps y Sentadillas ({badge_lbl})",
+                    f"Piernas: Isquiotibiales y Femorales ({badge_lbl})",
+                    f"Piernas: Fuerza Unipodal y Pantorrillas ({badge_lbl})",
+                    f"Piernas: Sentadillas y Bombeo ({badge_lbl})",
+                    f"Piernas: Control y Movilidad ({badge_lbl})",
+                ]
+                idx = day_idx % len(day_titles)
+                diverse_day_exs = _generate_diverse_session("piernas", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
+                return day_titles[idx], _normalize_exercises(
+                    diverse_day_exs,
+                    intensity=intensity,
+                    level=level,
+                    requested_focus="piernas",
+                    is_no_equipment=is_no_equipment,
+                    seen_names_global=weekly_seen_names,
+                    seen_gifs_global=weekly_seen_gifs,
+                )
+
+            elif requested_focus == "piernas_gluteos":
+                day_titles = [
+                    f"Piernas y Glúteos: Cuádriceps y Sentadillas ({badge_lbl})",
+                    f"Piernas y Glúteos: Isquiotibiales y Femorales ({badge_lbl})",
+                    f"Piernas y Glúteos: Glúteos y Puentes ({badge_lbl})",
+                    f"Piernas y Glúteos: Búlgaras y Pantorrillas ({badge_lbl})",
+                    f"Piernas y Glúteos: Bombeo y Movilidad ({badge_lbl})",
                 ]
                 idx = day_idx % len(day_titles)
                 diverse_day_exs = _generate_diverse_session("piernas", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
@@ -4934,11 +4954,11 @@ def _normalize_structured_plan(
 
             elif requested_focus == "solo_piernas":
                 day_titles = [
-                    f"Piernas: Cuádriceps, Glúteos y Batatas ({badge_lbl})",
-                    f"Piernas: Isquiotibiales, Femoral y Sóleo ({badge_lbl})",
-                    f"Piernas: Glúteos, Cadena Posterior y Aductores ({badge_lbl})",
-                    f"Piernas: Fuerza Unipodal, Estabilidad y Pantorrillas ({badge_lbl})",
-                    f"Piernas: Potencia Funcional, Bombeo y Movilidad ({badge_lbl})",
+                    f"Piernas: Cuádriceps y Sentadillas ({badge_lbl})",
+                    f"Piernas: Isquiotibiales y Femorales ({badge_lbl})",
+                    f"Piernas: Fuerza Unipodal y Pantorrillas ({badge_lbl})",
+                    f"Piernas: Sentadillas y Bombeo ({badge_lbl})",
+                    f"Piernas: Control y Movilidad ({badge_lbl})",
                 ]
                 idx = day_idx % len(day_titles)
                 focus_tag = "piernas" if idx % 2 == 0 else "piernas_b"
@@ -5132,13 +5152,33 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("piernas", "solo_piernas", "piernas_gluteos"):
+            elif requested_focus in ("piernas", "solo_piernas"):
                 day_titles = [
-                    f"Piernas: Cuádriceps, Sentadillas y Fuerza ({badge_lbl})",
-                    f"Piernas: Isquiotibiales, Femoral y Cadena Posterior ({badge_lbl})",
-                    f"Piernas: Glúteos, Puentes y Aislamiento ({badge_lbl})",
-                    f"Piernas: Fuerza Unipodal, Búlgaras y Pantorrillas ({badge_lbl})",
-                    f"Piernas: Potencia Funcional, Bombeo y Movilidad ({badge_lbl})",
+                    f"Piernas: Cuádriceps y Sentadillas ({badge_lbl})",
+                    f"Piernas: Isquiotibiales y Femorales ({badge_lbl})",
+                    f"Piernas: Fuerza Unipodal y Pantorrillas ({badge_lbl})",
+                    f"Piernas: Sentadillas y Bombeo ({badge_lbl})",
+                    f"Piernas: Control y Movilidad ({badge_lbl})",
+                ]
+                idx = day_idx % len(day_titles)
+                diverse_day_exs = _generate_diverse_session("piernas", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
+                return day_titles[idx], _normalize_exercises(
+                    diverse_day_exs,
+                    intensity=intensity,
+                    level=level,
+                    requested_focus="piernas",
+                    is_no_equipment=is_no_equipment,
+                    seen_names_global=weekly_seen_names,
+                    seen_gifs_global=weekly_seen_gifs,
+                )
+
+            elif requested_focus == "piernas_gluteos":
+                day_titles = [
+                    f"Piernas y Glúteos: Cuádriceps y Sentadillas ({badge_lbl})",
+                    f"Piernas y Glúteos: Isquiotibiales y Femorales ({badge_lbl})",
+                    f"Piernas y Glúteos: Glúteos y Puentes ({badge_lbl})",
+                    f"Piernas y Glúteos: Búlgaras y Pantorrillas ({badge_lbl})",
+                    f"Piernas y Glúteos: Bombeo y Movilidad ({badge_lbl})",
                 ]
                 idx = day_idx % len(day_titles)
                 diverse_day_exs = _generate_diverse_session("piernas", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
@@ -5593,42 +5633,50 @@ def _normalize_structured_plan(
         raw_title = f"Especialización en Piernas y Hombros ({badge_lbl})"
     elif requested_focus in ("pecho_femorales", "femorales_pecho"):
         raw_title = f"Especialización en Pecho y Femorales ({badge_lbl})"
-    elif requested_focus in ("aerobicos", "solo_cardio", "movilidad_cardio", "cardio"):
-        raw_title = f"Especialización en Cardio Aeróbico y Resistencia ({badge_lbl})"
-    elif requested_focus in ("hombros",):
-        raw_title = f"Especialización en Hombros y Deltoides ({badge_lbl})"
     elif requested_focus in ("pecho_biceps",):
         raw_title = f"Combinado Pecho + Bíceps ({badge_lbl})"
     elif requested_focus in ("pecho_triceps",):
         raw_title = f"Combinado Pecho + Tríceps ({badge_lbl})"
     elif requested_focus in ("espalda_biceps",):
         raw_title = f"Combinado Espalda + Bíceps ({badge_lbl})"
-    elif requested_focus in ("pecho", "pectorales"):
-        raw_title = f"Especialización en Pecho y Pectorales ({badge_lbl})"
-    elif requested_focus in ("espalda", "dorsales"):
-        raw_title = f"Especialización en Espalda y Dorsales ({badge_lbl})"
-    elif requested_focus in ("brazos_hombros", "hombros", "brazos", "biceps", "triceps"):
-        raw_title = f"Especialización en Hombros y Brazos ({badge_lbl})"
-    elif requested_focus in ("solo_cardio", "movilidad_cardio", "cardio"):
-        raw_title = f"Especialización en Cardio y Capacidad Cardiovascular ({badge_lbl})"
-    elif requested_focus == "solo_piernas":
-        raw_title = f"Especialización en Piernas y Glúteos ({badge_lbl})"
+    elif requested_focus in ("pecho", "pectorales", "solo_pecho"):
+        raw_title = f"Pecho ({badge_lbl})"
+    elif requested_focus in ("espalda", "dorsales", "solo_espalda"):
+        raw_title = f"Espalda ({badge_lbl})"
+    elif requested_focus in ("hombros", "solo_hombros"):
+        raw_title = f"Hombros ({badge_lbl})"
+    elif requested_focus in ("biceps", "solo_biceps"):
+        raw_title = f"Bíceps ({badge_lbl})"
+    elif requested_focus in ("triceps", "solo_triceps"):
+        raw_title = f"Tríceps ({badge_lbl})"
+    elif requested_focus in ("gluteos", "solo_gluteos"):
+        raw_title = f"Glúteos ({badge_lbl})"
+    elif requested_focus in ("cuadriceps", "solo_cuadriceps"):
+        raw_title = f"Cuádriceps ({badge_lbl})"
+    elif requested_focus in ("femorales", "femorales_isquios", "solo_femorales"):
+        raw_title = f"Femorales ({badge_lbl})"
+    elif requested_focus in ("piernas", "solo_piernas"):
+        raw_title = f"Piernas ({badge_lbl})"
+    elif requested_focus == "piernas_gluteos":
+        raw_title = f"Piernas y Glúteos ({badge_lbl})"
+    elif requested_focus in ("aerobicos", "solo_cardio", "movilidad_cardio", "cardio"):
+        raw_title = f"Cardio ({badge_lbl})"
     elif requested_focus == "pantorrillas_pies":
-        raw_title = f"Especialización en Pantorrillas (Batatas), Sóleo y Pies ({badge_lbl})"
+        raw_title = f"Pantorrillas y Pies ({badge_lbl})"
     elif requested_focus == "triceps_piernas":
         raw_title = f"Combinado Tríceps + Toda la Pierna ({badge_lbl})"
-    elif requested_focus == "solo_tren_superior":
-        raw_title = f"Especialización en Tren Superior ({badge_lbl})"
-    elif requested_focus == "solo_core":
-        raw_title = f"Especialización en Core y Abdomen ({badge_lbl})"
+    elif requested_focus in ("solo_tren_superior", "tren_superior"):
+        raw_title = f"Tren Superior ({badge_lbl})"
+    elif requested_focus in ("solo_core", "core"):
+        raw_title = f"Core ({badge_lbl})"
+    elif requested_focus in ("brazos_hombros", "brazos"):
+        raw_title = f"Hombros y Brazos ({badge_lbl})"
     elif requested_focus == "piernas_tren_superior":
         raw_title = f"Combinado Piernas + Tren Superior ({badge_lbl})"
     elif requested_focus == "piernas_core":
         raw_title = f"Combinado Piernas + Core ({badge_lbl})"
     elif requested_focus == "tren_superior_core":
         raw_title = f"Combinado Tren Superior + Core ({badge_lbl})"
-    elif requested_focus == "piernas":
-        raw_title = f"Rutina de Piernas y Glúteos ({badge_lbl})"
     elif len(req_parts_title) == 2:
         lbl_parts = " + ".join([p.capitalize() for p in req_parts_title])
         raw_title = f"Combinado {lbl_parts} ({badge_lbl})"
@@ -5818,7 +5866,7 @@ def _call_ai_coach(payload: ChatMessage) -> dict:
             "structured_plan": None,
             "quick_replies": [
                 "🤖 Plan Semanal Recomendado por IA",
-                "🦵 Rutina de Piernas y Glúteos",
+                "🦵 Rutina de Piernas",
                 "💪 Rutina de Tren Superior",
                 "🔥 Rutina Cardio HIIT & Core"
             ],
@@ -6421,7 +6469,7 @@ Retorna SOLO JSON."""
             quick_replies = [
                 "🗓️ Plan Semanal (Lunes a Viernes)",
                 "💪 Tren Superior y Torso",
-                "🦵 Piernas y Glúteos",
+                "🦵 Piernas",
                 "🧘 Semana de Descarga (Deload)"
             ]
             return {
@@ -6528,7 +6576,7 @@ Retorna SOLO JSON."""
             "structured_plan": None,
             "quick_replies": [
                 f"💪 ¡Listo para el {next_date_str}! Tren Superior",
-                "🦵 Enfocar en Piernas y Glúteos",
+                "🦵 Enfocar en Piernas",
                 "🏖️ Planificar descanso completo / vacaciones",
                 "🧘 Semana de descarga (Deload suave)",
             ],
@@ -6826,7 +6874,7 @@ Devuelve SOLO JSON."""
             "espalda_biceps": "RUTINA COMBINADA EXCLUSIVA ESPALDA Y BÍCEPS: Ejercicios de tracción dorsal y curl de bíceps. Cero piernas, cero pecho.",
             "perdida_grasa": "PÉRDIDA DE GRASA Y DEFINICIÓN (BAJAR MASA CORPORAL / ALTO GASTO METABÓLICO): Estructura una sesión enfocada en quema de calorías eficiente, activación metabólica y recomposición corporal. Combina ejercicios multiarticulares funcionales con descansos controlados (45-60s) y series de alta demanda para maximizar la oxidación lipídica (~300-450 kcal y ~25-35g de grasa est.). Preserva la masa muscular magra mientras estimulas la tasa metabólica post-ejercicio (EPOC).",
             "plan_semanal_ia": "PLAN COMPLETO SEMANAL RECOMENDADO POR IA: Estructura una distribución semanal periodizada con descansos de 48-72h. Diseña la rutina de hoy como sesión principal de arranque y detalla los días complementarios de la semana.",
-            "solo_piernas": "SEMANA ESPECIALIZADA DE PIERNAS Y GLÚTEOS: El usuario solicitó explícitamente entrenar solo piernas toda la semana. Diseña ejercicios exclusivos de miembros inferiores (Cuádriceps, Isquiotibiales, Glúteos y Pantorrillas) variando el estímulo para que cada día trabaje un vector o subgrupo diferente.",
+            "solo_piernas": "SEMANA ESPECIALIZADA DE PIERNAS: El usuario solicitó explícitamente entrenar solo piernas toda la semana. Diseña ejercicios exclusivos de piernas (Cuádriceps, Isquiotibiales, Femorales y Pantorrillas). ¡ESTÁ TERMINANTEMENTE PROHIBIDO titular la rutina o llamarla con nombres compuestos como 'Piernas y Glúteos' o 'Piernas y Tren Inferior'! Titúlala y nómbrala únicamente como 'Piernas'.",
             "solo_tren_superior": "SEMANA ESPECIALIZADA DE TREN SUPERIOR: El usuario solicitó explícitamente entrenar solo tren superior. Diseña ejercicios de Pecho, Espalda, Hombros y Brazos sin incluir ejercicios de piernas.",
             "solo_core": "SEMANA ESPECIALIZADA DE CORE Y ABDOMEN: Ejercicios de estabilidad lumbo-abdominal, recto abdominal, oblicuos y transverso.",
             "solo_cardio": "SEMANA DE CARDIO Y RESISTENCIA: Ejercicios de cardio funcional, HIIT moderado y movilidad articular.",
@@ -6834,7 +6882,8 @@ Devuelve SOLO JSON."""
             "piernas_core": "RUTINA COMBINADA (PIERNAS + CORE / ABDOMEN): Combina trabajo de piernas y glúteos con estabilización lumbo-abdominal (Plancha, Dead Bug).",
             "tren_superior_core": "RUTINA COMBINADA (TREN SUPERIOR + CORE): Combina trabajo de torso superior (pecho, espalda, hombros) con core y abdomen.",
             "piernas_cardio": "RUTINA COMBINADA (PIERNAS + CARDIO): Combina fuerza de piernas con acondicionamiento cardiovascular.",
-            "piernas": "PIERNAS Y GLÚTEOS (Cuádriceps, Isquiotibiales, Glúteos y Gemelos). PROHIBIDO incluir ejercicios de pecho, espalda, abdomen o brazos.",
+            "piernas": "PIERNAS (Cuádriceps, Isquiotibiales, Femorales y Gemelos). PROHIBIDO incluir ejercicios de pecho, espalda, abdomen o brazos. Titular y nombrar estrictamente como Piernas.",
+            "piernas_gluteos": "PIERNAS Y GLÚTEOS (Cuádriceps, Isquiotibiales, Glúteos y Gemelos).",
             "tren_superior": "TREN SUPERIOR (Espalda, Pecho, Hombros y Brazos). ¡ESTÁ ESTRICTAMENTE PROHIBIDO incluir Sentadillas, Puente de Glúteos, Zancadas, Elevación de Talones o cualquier ejercicio de piernas!",
             "brazos_hombros": "BRAZOS Y HOMBROS (Bíceps, Tríceps, Deltoides).",
             "core": "CORE, ABDOMEN Y ESTABILIDAD LUMBAR (Dead Bug, Plancha, Crunch, Control Postural).",
@@ -6984,13 +7033,13 @@ REGLAS OBLIGATORIAS:
    - Proporciona botones de acción directa con entrenamientos y recomendación por IA para que con 1 solo toque arranque:
      [
        "🤖 Plan Semanal Recomendado por IA",
-       "🏋️ Rutina de Piernas y Glúteos",
+       "🏋️ Rutina de Piernas",
        "💪 Rutina de Tren Superior",
        "🔥 Rutina Cardio HIIT & Core"
      ]
    - Si el usuario preguntó por un músculo específico (ej: Piernas), ofrece opciones de combinación:
      [
-       "🏋️ Rutina de Piernas y Glúteos",
+       "🏋️ Rutina de Piernas",
        "🤝 Combinar Piernas + Core / Abdomen",
        "🤝 Combinar Piernas + Tren Superior",
        "🤖 Plan Semanal Recomendado por IA"
@@ -7005,7 +7054,7 @@ Retorna EXCLUSIVAMENTE este JSON:
   "structured_plan": null,
   "quick_replies": [
     "🤖 Plan Semanal Recomendado por IA",
-    "🏋️ Rutina de Piernas y Glúteos",
+    "🏋️ Rutina de Piernas",
     "💪 Rutina de Tren Superior",
     "🔥 Rutina Cardio HIIT & Core"
   ]
@@ -7017,7 +7066,7 @@ Devuelve SOLO JSON."""
         category = "Asesoría y Diálogo de Coach"
         quick_replies = [
             "🤖 Plan Semanal Recomendado por IA",
-            "🏋️ Rutina de Piernas y Glúteos",
+            "🏋️ Rutina de Piernas",
             "💪 Rutina de Tren Superior",
             "🔥 Rutina Cardio HIIT & Core",
         ]
@@ -7068,7 +7117,7 @@ Devuelve SOLO JSON."""
 
             if affected_zone in ("hombro", "codo", "muneca", "cuello"):
                 alt_options = [
-                    f"🦵 Rutina de Piernas y Glúteos (0% {affected_zone})",
+                    f"🦵 Rutina de Piernas (0% {affected_zone})",
                     "🧘 Core y Abdomen en suelo",
                     "🔥 Cardio Suave de bajo impacto",
                     "🛡️ Plan variado seguro adaptado por IA"
@@ -7301,9 +7350,9 @@ Devuelve SOLO JSON."""
         elif focus_key in ("pecho_femorales", "femorales_pecho"):
             focus_name = "Pecho y Femorales"
         elif focus_key in ("aerobicos", "solo_cardio", "cardio"):
-            focus_name = "Ejercicios Aeróbicos y Cardio"
-        elif focus_key in ("hombros",):
-            focus_name = "Hombros y Deltoides"
+            focus_name = "Cardio"
+        elif focus_key in ("hombros", "solo_hombros"):
+            focus_name = "Hombros"
         elif focus_key in ("pecho_biceps",):
             focus_name = "Pecho y Bíceps"
         elif focus_key in ("pecho_triceps",):
@@ -7311,37 +7360,43 @@ Devuelve SOLO JSON."""
         elif focus_key in ("espalda_biceps",):
             focus_name = "Espalda y Bíceps"
         elif focus_key in ("perdida_grasa", "bajar_peso", "bajar_masa"):
-            focus_name = "Pérdida de Grasa y Definición (Bajar Masa Corporal)"
-        elif focus_key in ("pecho", "pectorales"):
-            focus_name = "Pecho y Pectorales"
-        elif focus_key in ("espalda", "dorsales"):
-            focus_name = "Espalda y Dorsales"
-        elif focus_key in ("brazos_hombros", "hombros", "brazos", "biceps", "triceps"):
+            focus_name = "Pérdida de Grasa y Definición"
+        elif focus_key in ("pecho", "pectorales", "solo_pecho"):
+            focus_name = "Pecho"
+        elif focus_key in ("espalda", "dorsales", "solo_espalda"):
+            focus_name = "Espalda"
+        elif focus_key in ("biceps", "solo_biceps"):
+            focus_name = "Bíceps"
+        elif focus_key in ("triceps", "solo_triceps"):
+            focus_name = "Tríceps"
+        elif focus_key in ("brazos_hombros", "brazos"):
             focus_name = "Hombros y Brazos"
         elif focus_key == "pantorrillas_pies":
-            focus_name = "Pantorrillas (Batatas / Tríceps Sural) y Pies"
+            focus_name = "Pantorrillas y Pies"
         elif focus_key == "triceps_piernas":
-            focus_name = "Tríceps y Composición Completa de Piernas"
-        elif focus_key in ("cuadriceps",):
+            focus_name = "Tríceps y Piernas"
+        elif focus_key in ("cuadriceps", "solo_cuadriceps"):
             focus_name = "Cuádriceps"
-        elif focus_key in ("femorales_isquios",):
-            focus_name = "Isquiotibiales y Femoral"
-        elif focus_key in ("gluteos",):
+        elif focus_key in ("femorales_isquios", "femorales", "solo_femorales"):
+            focus_name = "Femorales"
+        elif focus_key in ("gluteos", "solo_gluteos"):
             focus_name = "Glúteos"
         elif focus_key in ("piernas_tren_superior",):
-            focus_name = "Piernas y Pecho (Tren Superior)"
+            focus_name = "Piernas y Tren Superior"
         elif focus_key in ("tren_superior", "solo_tren_superior"):
-            focus_name = "Tren Superior (Espalda, Pecho y Brazos)"
+            focus_name = "Tren Superior"
         elif focus_key in ("core", "solo_core"):
-            focus_name = "Core y Estabilidad Lumbar"
-        elif focus_key in ("movilidad_cardio", "solo_cardio", "cardio"):
-            focus_name = "Cardio, Resistencia y Capacidad Cardiovascular"
+            focus_name = "Core"
+        elif focus_key in ("movilidad_cardio",):
+            focus_name = "Cardio y Movilidad"
         elif focus_key in ("cuerpo_completo",):
-            focus_name = "Plan Integral de Cuerpo Completo (Full Body)"
+            focus_name = "Cuerpo Completo"
         elif focus_key in ("solo_piernas", "piernas"):
+            focus_name = "Piernas"
+        elif focus_key == "piernas_gluteos":
             focus_name = "Piernas y Glúteos"
         elif focus_key in ("plan_semanal_ia", "semanal_completo"):
-            focus_name = "Plan Semanal Integral Personalizado"
+            focus_name = "Plan Semanal Personalizado"
         else:
             req_parts_fn = [p for p in focus_key.split("_") if p in ("pecho", "espalda", "hombros", "biceps", "triceps", "piernas", "core", "cardio", "femorales")]
             if len(req_parts_fn) >= 2:
@@ -7457,24 +7512,26 @@ Devuelve SOLO JSON."""
                 )
         elif requested_focus in ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"):
             f_label_map = {
-                "pecho": "Pecho y Pectorales", "pectorales": "Pecho y Pectorales", "solo_pecho": "Pecho y Pectorales",
-                "espalda": "Espalda y Dorsales", "dorsales": "Espalda y Dorsales", "solo_espalda": "Espalda y Dorsales",
-                "hombros": "Hombros y Deltoides", "solo_hombros": "Hombros y Deltoides",
-                "piernas": "Piernas y Tren Inferior", "solo_piernas": "Piernas y Tren Inferior", "piernas_gluteos": "Piernas y Glúteos",
-                "cuadriceps": "Cuádriceps", "femorales": "Femorales e Isquiotibiales", "femorales_isquios": "Femorales e Isquiotibiales", "gluteos": "Glúteos",
-                "biceps": "Bíceps Braquial", "solo_biceps": "Bíceps Braquial",
+                "pecho": "Pecho", "pectorales": "Pecho", "solo_pecho": "Pecho",
+                "espalda": "Espalda", "dorsales": "Espalda", "solo_espalda": "Espalda",
+                "hombros": "Hombros", "solo_hombros": "Hombros",
+                "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas y Glúteos",
+                "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos",
+                "biceps": "Bíceps", "solo_biceps": "Bíceps",
                 "triceps": "Tríceps", "solo_triceps": "Tríceps",
-                "core": "Core y Abdomen", "solo_core": "Core y Abdomen",
+                "core": "Core", "solo_core": "Core",
             }
             f_label = f_label_map.get(requested_focus, requested_focus.capitalize())
             user_n = payload.user_name or "Freddy"
+            pron = "tu" if f_label in ("Pecho", "Espalda", "Core") else "tus"
+            verb = "reciba" if f_label in ("Pecho", "Espalda", "Core") else "reciban"
             reply_str = (
                 f"¡Entendido al 100%, {user_n}! He programado tu rutina con **aislamiento exclusivo en {f_label}** "
                 f"para tu nivel **{effective_level}** con intensidad **{effective_intensity}**, garantizando cero ejercicios ajenos a esta zona y respetando tu solicitud estricta.\n\n"
                 f"🛡️ **Protección Biomecánica y Recuperación Pura:**\n"
-                f"Para que tus {f_label} reciban el estímulo ideal sin fatiga acumulada ni sobreentrenamiento, el plan está distribuido en tus **3 días clave (Lunes, Miércoles y Viernes)**. "
+                f"Para que {pron} {f_label} {verb} el estímulo ideal sin fatiga acumulada ni sobreentrenamiento, el plan está distribuido en tus **3 días clave (Lunes, Miércoles y Viernes)**. "
                 f"Los días intermedios (Martes, Jueves, Sábado y Domingo) quedan fijados exclusivamente como **descanso y recuperación activa** para permitir la supercompensación de tus fibras musculares sin sobrecargar ninguna otra parte del cuerpo.\n\n"
-                f"Tu planificación está 100% aislada en {f_label} y lista para ejecutar. ¡Vamos con todo a entrenar esas {f_label}!"
+                f"Tu planificación está 100% aislada en {f_label} y lista para ejecutar. ¡Vamos con todo a entrenar {f_label}!"
             )
 
     if has_plan and structured_plan:
@@ -7664,20 +7721,20 @@ Devuelve SOLO JSON."""
         quick_replies = [
             "🤖 Plan Semanal Recomendado por IA",
             "💪 Rutina de Tren Superior",
-            "🏋️ Rutina de Piernas y Glúteos",
+            "🏋️ Rutina de Piernas",
             "Ver rutina de alta intensidad",
         ]
     elif any(k in user_msg_lower for k in ("fue genial", "repetir intensidad", "misma intensidad")):
         quick_replies = [
             "🤖 Plan Semanal Recomendado por IA",
-            "🏋️ Rutina de Piernas y Glúteos",
+            "🏋️ Rutina de Piernas",
             "💪 Rutina de Tren Superior",
         ]
     elif suggest_q:
         quick_replies = [
             "Completar mi estado actual",
             "🤖 Plan Semanal Recomendado por IA",
-            "🏋️ Rutina de Piernas y Glúteos",
+            "🏋️ Rutina de Piernas",
             "💪 Rutina de Tren Superior",
         ]
     elif llm_quick_replies and len(llm_quick_replies) > 0:
@@ -7685,7 +7742,7 @@ Devuelve SOLO JSON."""
     else:
         quick_replies = [
             "🤖 Plan Semanal Recomendado por IA",
-            "🏋️ Rutina de Piernas y Glúteos",
+            "🏋️ Rutina de Piernas",
             "💪 Rutina de Tren Superior",
             "🔥 Rutina Cardio HIIT & Core",
         ]
@@ -7894,7 +7951,7 @@ def chat_with_coach(payload: ChatMessage):
                     "structured_plan": None,
                     "quick_replies": [
                         "🤖 Plan Semanal Recomendado por IA",
-                        "🏋️ Rutina de Piernas y Glúteos",
+                        "🏋️ Rutina de Piernas",
                         "💪 Rutina de Tren Superior",
                         "🔥 Rutina Cardio HIIT & Core",
                     ],

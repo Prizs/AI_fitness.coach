@@ -390,7 +390,7 @@ class _CoachScreenState extends State<CoachScreen> {
           fallbackText = '¡Hola, $userName! 👋 ¡Bienvenido nuevamente a tu centro de entrenamiento inteligente! No tienes un ciclo activo programado para esta semana. ¿Cómo estuvo tu jornada anterior? Vamos a planificar tus sesiones.';
           fallbackQuickReplies = [
             '🤖 Plan Semanal Recomendado por IA',
-            '🏋️ Rutina de Piernas y Glúteos',
+            '🏋️ Rutina de Piernas',
             '💪 Rutina de Tren Superior',
             '📋 Completar mi estado actual',
           ];
