@@ -1033,18 +1033,26 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
 
         # Solicitud de solo hombros
         if has_hombros and not (has_legs or has_pecho or has_espalda or has_brazos or has_core):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_hombros"
             return "hombros"
 
         # Solicitud de solo biceps
         if has_biceps and not (has_legs or has_pecho or has_espalda or has_hombros or has_triceps or has_core):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_biceps"
             return "biceps"
 
         # Solicitud de solo triceps
         if has_triceps and not (has_legs or has_pecho or has_espalda or has_hombros or has_biceps or has_core):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_triceps"
             return "triceps"
 
         # Solicitud de solo pecho
         if has_pecho and not (has_espalda or has_brazos or has_legs or has_hombros):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_pecho"
             return "pecho"
 
         # Solicitud de solo espalda
@@ -1069,7 +1077,12 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
                 return "solo_piernas"
             return "piernas"
 
-        if has_brazos and not (has_pecho or has_espalda):
+        if has_brazos and not (has_pecho or has_espalda or has_hombros):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_brazos"
+            return "brazos"
+
+        if has_brazos and has_hombros and not (has_pecho or has_espalda):
             return "brazos_hombros"
 
         if has_upper:
@@ -1381,6 +1394,23 @@ def _is_explicit_routine_request(message: str, history: list = None) -> bool:
         "rutina de", "rutina para", "rutina", "cardiovascular", "calidad cardiovascular", "ejericicos cardiovascular"
     )):
         return True
+
+    # 2b. Solicitud directa de grupo muscular o zona (ej. "solo pecho", "quiero solo pecho", "solo piernas", "entrenar hombros", "100% solo piernas")
+    muscle_terms = (
+        "pecho", "pectorales", "espalda", "dorsales", "pierna", "piernas", "cuadriceps", "cuádriceps",
+        "femoral", "femorales", "isquiotibiales", "gluteo", "glúteo", "gluteos", "glúteos", "pantorrilla",
+        "pantorrillas", "gemelos", "hombro", "hombros", "deltoides", "brazo", "brazos", "biceps", "bíceps",
+        "triceps", "tríceps", "core", "abdomen", "abdominales", "tren superior", "tren inferior", "cardio"
+    )
+    intent_verbs = (
+        "quiero", "deseo", "dame", "hazme", "ponme", "arma", "diseña", "entrenar", "entreno", "hacer", "toca", "enfocar", "aislar", "trabajar"
+    )
+    isolation_modifiers = (
+        "solo", "solamente", "únicamente", "unicamente", "aislado", "puro", "exclusivo", "100%", "cero"
+    )
+    if any(m in msg for m in muscle_terms):
+        if any(v in msg for v in intent_verbs) or any(mod in msg for mod in isolation_modifiers):
+            return True
 
     explicit_phrases = (
         "dame la rutina", "dame una rutina", "dame mi rutina", "dame el plan", "dame un plan",
@@ -4714,7 +4744,21 @@ def _normalize_structured_plan(
         # Si el usuario solicita un foco muscular único específico (pecho, espalda, hombros, piernas, etc.),
         # se programan exactamente 3 días a la semana (Lunes, Miércoles, Viernes) para proteger contra sobreentrenamiento,
         # dejando Martes, Jueves, Sábado y Domingo en descanso/supercompensación neuromuscular salvo que pida 5 o 6 días expresamente.
-        single_muscle_foci = ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
+        single_muscle_foci = (
+            "pecho", "pectorales", "solo_pecho",
+            "espalda", "dorsales", "solo_espalda",
+            "hombros", "solo_hombros", "deltoides",
+            "brazos", "solo_brazos",
+            "biceps", "solo_biceps",
+            "triceps", "solo_triceps",
+            "piernas", "solo_piernas",
+            "cuadriceps", "solo_cuadriceps",
+            "femorales", "femorales_isquios", "solo_femorales",
+            "gluteos", "solo_gluteos",
+            "pantorrillas", "gemelos", "solo_pantorrillas", "pantorrillas_pies",
+            "core", "solo_core", "abdomen",
+            "cardio", "solo_cardio", "aerobicos",
+        )
         u_msg_low = (user_message or "").lower()
         if requested_focus in single_muscle_foci:
             if not any(k in u_msg_low for k in ("lunes a viernes", "lunes a sabado", "lunes a sábado", "5 dias", "5 días", "6 dias", "6 días", "todos los dias", "todos los días")):
@@ -4866,13 +4910,35 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("femorales_isquios", "femorales"):
+            elif requested_focus in ("brazos", "solo_brazos"):
                 day_titles = [
-                    f"Isquiotibiales / Femoral: Curl Deslizante y Flexión ({badge_lbl})",
-                    f"Isquiotibiales / Femoral: Peso Muerto Rumano ({badge_lbl})",
-                    f"Isquiotibiales / Femoral: Buenos Días ({badge_lbl})",
-                    f"Isquiotibiales / Femoral: Puentes con Talones Alejados ({badge_lbl})",
-                    f"Isquiotibiales / Femoral: Tensión Excéntrica ({badge_lbl})",
+                    f"Brazos: Bíceps y Tríceps ({badge_lbl})",
+                    f"Brazos: Flexores y Extensores de Codo ({badge_lbl})",
+                    f"Brazos: Aislamiento Braquial y Fondos ({badge_lbl})",
+                    f"Brazos: Bombeo y Congestión ({badge_lbl})",
+                    f"Brazos: Control y Tensión Continua ({badge_lbl})",
+                ]
+                idx = day_idx % len(day_titles)
+                diverse_biceps = _generate_diverse_session("biceps", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:2]
+                diverse_triceps = _generate_diverse_session("triceps", int_hint, seed=dynamic_base_seed + day_idx * 17 + 5, is_no_equipment=is_no_equipment)[:2]
+                diverse_day_exs = diverse_biceps + diverse_triceps
+                return day_titles[idx], _normalize_exercises(
+                    diverse_day_exs,
+                    intensity=intensity,
+                    level=level,
+                    requested_focus="brazos",
+                    is_no_equipment=is_no_equipment,
+                    seen_names_global=weekly_seen_names,
+                    seen_gifs_global=weekly_seen_gifs,
+                )
+
+            elif requested_focus in ("femorales_isquios", "femorales", "solo_femorales"):
+                day_titles = [
+                    f"Femorales: Curl Deslizante y Flexión ({badge_lbl})",
+                    f"Femorales: Peso Muerto Rumano ({badge_lbl})",
+                    f"Femorales: Buenos Días ({badge_lbl})",
+                    f"Femorales: Puentes con Talones Alejados ({badge_lbl})",
+                    f"Femorales: Tensión Excéntrica ({badge_lbl})",
                 ]
                 idx = day_idx % len(day_titles)
                 diverse_day_exs = _generate_diverse_session("femorales", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
@@ -4886,7 +4952,7 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("cuadriceps",):
+            elif requested_focus in ("cuadriceps", "solo_cuadriceps"):
                 day_titles = [
                     f"Cuádriceps: Sentadillas y Fuerza de Extensión ({badge_lbl})",
                     f"Cuádriceps: Búlgaras y Trabajo Unilateral ({badge_lbl})",
@@ -4906,7 +4972,7 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("gluteos",):
+            elif requested_focus in ("gluteos", "solo_gluteos"):
                 day_titles = [
                     f"Glúteos: Hip Thrust y Extensión de Cadera ({badge_lbl})",
                     f"Glúteos: Puentes y Patadas en Cuadrupedia ({badge_lbl})",
@@ -4921,6 +4987,26 @@ def _normalize_structured_plan(
                     intensity=intensity,
                     level=level,
                     requested_focus="gluteos",
+                    is_no_equipment=is_no_equipment,
+                    seen_names_global=weekly_seen_names,
+                    seen_gifs_global=weekly_seen_gifs,
+                )
+
+            elif requested_focus in ("pantorrillas", "gemelos", "solo_pantorrillas"):
+                day_titles = [
+                    f"Pantorrillas: Elevación de Talones y Gastrocnemio ({badge_lbl})",
+                    f"Pantorrillas: Trabajo Unilateral y Sóleo ({badge_lbl})",
+                    f"Pantorrillas: Flexión Plantar y Estabilidad de Tobillo ({badge_lbl})",
+                    f"Pantorrillas: Bombeo e Isometría ({badge_lbl})",
+                    f"Pantorrillas: Fuerza y Control Excéntrico ({badge_lbl})",
+                ]
+                calves_pool = CALVES_FEET_POOLS.get(int_hint, CALVES_FEET_POOLS["media"])
+                idx = day_idx % len(day_titles)
+                return day_titles[idx], _normalize_exercises(
+                    calves_pool[:4],
+                    intensity=intensity,
+                    level=level,
+                    requested_focus="pantorrillas",
                     is_no_equipment=is_no_equipment,
                     seen_names_global=weekly_seen_names,
                     seen_gifs_global=weekly_seen_gifs,
@@ -5040,7 +5126,7 @@ def _normalize_structured_plan(
                     affected_zone=affected_zone,
                 )
 
-            elif requested_focus == "solo_core":
+            elif requested_focus in ("solo_core", "core", "abdomen"):
                 day_titles = [
                     f"Core: Recto Abdominal y Frontal ({badge_lbl})",
                     f"Core: Oblicuos y Rotación ({badge_lbl})",
@@ -5643,8 +5729,10 @@ def _normalize_structured_plan(
         raw_title = f"Pecho ({badge_lbl})"
     elif requested_focus in ("espalda", "dorsales", "solo_espalda"):
         raw_title = f"Espalda ({badge_lbl})"
-    elif requested_focus in ("hombros", "solo_hombros"):
+    elif requested_focus in ("hombros", "solo_hombros", "deltoides"):
         raw_title = f"Hombros ({badge_lbl})"
+    elif requested_focus in ("brazos", "solo_brazos"):
+        raw_title = f"Brazos ({badge_lbl})"
     elif requested_focus in ("biceps", "solo_biceps"):
         raw_title = f"Bíceps ({badge_lbl})"
     elif requested_focus in ("triceps", "solo_triceps"):
@@ -5655,6 +5743,8 @@ def _normalize_structured_plan(
         raw_title = f"Cuádriceps ({badge_lbl})"
     elif requested_focus in ("femorales", "femorales_isquios", "solo_femorales"):
         raw_title = f"Femorales ({badge_lbl})"
+    elif requested_focus in ("pantorrillas", "gemelos", "solo_pantorrillas"):
+        raw_title = f"Pantorrillas ({badge_lbl})"
     elif requested_focus in ("piernas", "solo_piernas"):
         raw_title = f"Piernas ({badge_lbl})"
     elif requested_focus == "piernas_gluteos":
@@ -5667,9 +5757,9 @@ def _normalize_structured_plan(
         raw_title = f"Combinado Tríceps + Toda la Pierna ({badge_lbl})"
     elif requested_focus in ("solo_tren_superior", "tren_superior"):
         raw_title = f"Tren Superior ({badge_lbl})"
-    elif requested_focus in ("solo_core", "core"):
+    elif requested_focus in ("solo_core", "core", "abdomen"):
         raw_title = f"Core ({badge_lbl})"
-    elif requested_focus in ("brazos_hombros", "brazos"):
+    elif requested_focus in ("brazos_hombros",):
         raw_title = f"Hombros y Brazos ({badge_lbl})"
     elif requested_focus == "piernas_tren_superior":
         raw_title = f"Combinado Piernas + Tren Superior ({badge_lbl})"
@@ -5698,7 +5788,21 @@ def _normalize_structured_plan(
     else:
         raw_title = f"Plan Semanal: {raw_title}"
 
-    single_muscle_foci_set = {"pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"}
+    single_muscle_foci_set = {
+        "pecho", "pectorales", "solo_pecho",
+        "espalda", "dorsales", "solo_espalda",
+        "hombros", "solo_hombros", "deltoides",
+        "brazos", "solo_brazos",
+        "biceps", "solo_biceps",
+        "triceps", "solo_triceps",
+        "piernas", "solo_piernas",
+        "cuadriceps", "solo_cuadriceps",
+        "femorales", "femorales_isquios", "solo_femorales",
+        "gluteos", "solo_gluteos",
+        "pantorrillas", "gemelos", "solo_pantorrillas", "pantorrillas_pies",
+        "core", "solo_core", "abdomen",
+        "cardio", "solo_cardio", "aerobicos",
+    }
     is_pure_isolation = (
         (requested_focus in single_muscle_foci_set)
         or any(k in (user_message or "").lower() for k in ("solo", "puro", "unicamente", "únicamente", "aislado", "aislamiento", "exclusivo", "sin combinar"))
@@ -6997,7 +7101,7 @@ Devuelve SOLO JSON."""
     if has_injury_in_submission and not is_explicit_alternative_choice:
         should_generate_plan = False
     else:
-        should_generate_plan = (is_routine_request or is_submission or is_complementary) and not is_pure_greeting and not is_rest_request
+        should_generate_plan = (is_routine_request or is_submission or is_complementary or bool(requested_focus)) and not is_pure_greeting and not is_rest_request and not _is_weekly_routine_status_inquiry(user_msg_lower)
 
     # Si el usuario NO está pidiendo explícitamente armar o ver una rutina, responder como un Coach amigo y profesional
     if not should_generate_plan:
@@ -7504,27 +7608,40 @@ Devuelve SOLO JSON."""
                     f"\n\n🎯 **Plan Especializado en Pecho y Femorales:** Rutina calibrada con alta precisión biomecánica "
                     f"abarcando exclusivamente pectoral y cadena posterior femoral/isquiotibial."
                 )
-        elif requested_focus in ("aerobicos", "solo_cardio", "cardio"):
-            if "aeróbico" not in lower_reply and "cardio" not in lower_reply:
-                reply_str += (
-                    f"\n\n🫀 **Plan Aeróbico y Cardiovascular:** Sesión enfocada al 100% en capacidad aeróbica, movilidad activa "
-                    f"y resistencia funcional de bajo/medio impacto."
-                )
-        elif requested_focus in ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"):
+        elif requested_focus in (
+            "pecho", "pectorales", "solo_pecho",
+            "espalda", "dorsales", "solo_espalda",
+            "hombros", "solo_hombros", "deltoides",
+            "brazos", "solo_brazos",
+            "biceps", "solo_biceps",
+            "triceps", "solo_triceps",
+            "piernas", "solo_piernas",
+            "cuadriceps", "solo_cuadriceps",
+            "femorales", "femorales_isquios", "solo_femorales",
+            "gluteos", "solo_gluteos",
+            "pantorrillas", "gemelos", "solo_pantorrillas", "pantorrillas_pies",
+            "core", "solo_core", "abdomen",
+            "cardio", "solo_cardio", "aerobicos",
+        ):
             f_label_map = {
                 "pecho": "Pecho", "pectorales": "Pecho", "solo_pecho": "Pecho",
                 "espalda": "Espalda", "dorsales": "Espalda", "solo_espalda": "Espalda",
-                "hombros": "Hombros", "solo_hombros": "Hombros",
-                "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas y Glúteos",
-                "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos",
+                "hombros": "Hombros", "solo_hombros": "Hombros", "deltoides": "Hombros",
+                "brazos": "Brazos", "solo_brazos": "Brazos",
                 "biceps": "Bíceps", "solo_biceps": "Bíceps",
                 "triceps": "Tríceps", "solo_triceps": "Tríceps",
-                "core": "Core", "solo_core": "Core",
+                "piernas": "Piernas", "solo_piernas": "Piernas",
+                "cuadriceps": "Cuádriceps", "solo_cuadriceps": "Cuádriceps",
+                "femorales": "Femorales", "femorales_isquios": "Femorales", "solo_femorales": "Femorales",
+                "gluteos": "Glúteos", "solo_gluteos": "Glúteos",
+                "pantorrillas": "Pantorrillas", "gemelos": "Pantorrillas", "solo_pantorrillas": "Pantorrillas", "pantorrillas_pies": "Pantorrillas",
+                "core": "Core", "solo_core": "Core", "abdomen": "Core",
+                "cardio": "Cardio", "solo_cardio": "Cardio", "aerobicos": "Cardio",
             }
             f_label = f_label_map.get(requested_focus, requested_focus.capitalize())
             user_n = payload.user_name or "Freddy"
-            pron = "tu" if f_label in ("Pecho", "Espalda", "Core") else "tus"
-            verb = "reciba" if f_label in ("Pecho", "Espalda", "Core") else "reciban"
+            pron = "tu" if f_label in ("Pecho", "Espalda", "Core", "Cardio") else "tus"
+            verb = "reciba" if f_label in ("Pecho", "Espalda", "Core", "Cardio") else "reciban"
             reply_str = (
                 f"¡Entendido al 100%, {user_n}! He programado tu rutina con **aislamiento exclusivo en {f_label}** "
                 f"para tu nivel **{effective_level}** con intensidad **{effective_intensity}**, garantizando cero ejercicios ajenos a esta zona y respetando tu solicitud estricta.\n\n"
@@ -7690,9 +7807,37 @@ Devuelve SOLO JSON."""
                 "🎯 Cambiar solo la sesión de hoy"
             ]
         else:
-            single_muscle_foci = ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
+            single_muscle_foci = (
+            "pecho", "pectorales", "solo_pecho",
+            "espalda", "dorsales", "solo_espalda",
+            "hombros", "solo_hombros", "deltoides",
+            "brazos", "solo_brazos",
+            "biceps", "solo_biceps",
+            "triceps", "solo_triceps",
+            "piernas", "solo_piernas",
+            "cuadriceps", "solo_cuadriceps",
+            "femorales", "femorales_isquios", "solo_femorales",
+            "gluteos", "solo_gluteos",
+            "pantorrillas", "gemelos", "solo_pantorrillas", "pantorrillas_pies",
+            "core", "solo_core", "abdomen",
+            "cardio", "solo_cardio", "aerobicos",
+        )
             if requested_focus in single_muscle_foci:
-                clean_btn = {"pecho": "Pecho", "pectorales": "Pecho", "solo_pecho": "Pecho", "espalda": "Espalda", "dorsales": "Espalda", "solo_espalda": "Espalda", "hombros": "Hombros", "solo_hombros": "Hombros", "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas", "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos", "biceps": "Bíceps", "solo_biceps": "Bíceps", "triceps": "Tríceps", "solo_triceps": "Tríceps", "core": "Core", "solo_core": "Core"}.get(requested_focus, requested_focus.capitalize())
+                clean_btn = {
+                    "pecho": "Pecho", "pectorales": "Pecho", "solo_pecho": "Pecho",
+                    "espalda": "Espalda", "dorsales": "Espalda", "solo_espalda": "Espalda",
+                    "hombros": "Hombros", "solo_hombros": "Hombros", "deltoides": "Hombros",
+                    "brazos": "Brazos", "solo_brazos": "Brazos",
+                    "biceps": "Bíceps", "solo_biceps": "Bíceps",
+                    "triceps": "Tríceps", "solo_triceps": "Tríceps",
+                    "piernas": "Piernas", "solo_piernas": "Piernas",
+                    "cuadriceps": "Cuádriceps", "solo_cuadriceps": "Cuádriceps",
+                    "femorales": "Femorales", "femorales_isquios": "Femorales", "solo_femorales": "Femorales",
+                    "gluteos": "Glúteos", "solo_gluteos": "Glúteos",
+                    "pantorrillas": "Pantorrillas", "gemelos": "Pantorrillas", "solo_pantorrillas": "Pantorrillas", "pantorrillas_pies": "Pantorrillas",
+                    "core": "Core", "solo_core": "Core", "abdomen": "Core",
+                    "cardio": "Cardio", "solo_cardio": "Cardio", "aerobicos": "Cardio",
+                }.get(requested_focus, requested_focus.capitalize())
                 quick_replies = [
                     f"🎯 100% Solo {clean_btn} (Aislado)",
                     "📅 Añadir al Cronograma",
