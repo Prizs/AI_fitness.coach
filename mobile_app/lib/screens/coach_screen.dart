@@ -151,9 +151,10 @@ class _CoachScreenState extends State<CoachScreen> {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('🎯 Meta mensual fijada a: $g'),
+                        content: Text('🎯 Meta mensual fijada a: $g', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                         backgroundColor: const Color(0xFF16253B),
                         behavior: SnackBarBehavior.floating,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                     );
                   }
@@ -943,9 +944,11 @@ class _CoachScreenState extends State<CoachScreen> {
                   data['fatigue_detected'] == true
                       ? '🛡️ Ajuste por fatiga: Intensidad adaptada a $recIntensity para facilitar recuperación activa (Nivel $_userLevel conservado).'
                       : '⚡ Intensidad adaptada a $recIntensity según tu progreso (Nivel $_userLevel conservado).',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                 ),
                 backgroundColor: const Color(0xFF16253B),
                 behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 duration: const Duration(seconds: 4),
               ),
             );
@@ -1205,8 +1208,11 @@ class _CoachScreenState extends State<CoachScreen> {
                               '🏋️ Días programados: ${WeeklyPlanService.instance.activeTrainingDayNames.join(", ")}\n'
                               '⏳ Próxima planificación general completa: ${WeeklyPlanService.instance.nextCycleDateStr}.\n'
                               '💡 Para esta semana puedes solicitar rutinas complementarias para tus días libres.',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                             ),
                             backgroundColor: const Color(0xFF16253B),
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             duration: const Duration(seconds: 5),
                           ),
                         );
@@ -1965,11 +1971,15 @@ class _CoachScreenState extends State<CoachScreen> {
                                           onPressed: () async {
                                             if (plan['is_added_to_schedule'] == true) {
                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('ℹ️ Ya has añadido este plan de nutrición y ejercicios al cronograma.'),
-                                                  backgroundColor: Color(0xFF173B45),
+                                                SnackBar(
+                                                  content: const Text(
+                                                    'ℹ️ Ya has añadido este plan de nutrición y ejercicios al cronograma.',
+                                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                                                  ),
+                                                  backgroundColor: const Color(0xFF173B45),
                                                   behavior: SnackBarBehavior.floating,
-                                                  duration: Duration(seconds: 3),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                                  duration: const Duration(seconds: 3),
                                                 ),
                                               );
                                               return;
@@ -2003,9 +2013,13 @@ class _CoachScreenState extends State<CoachScreen> {
                                                     : '✅ ¡Añadido al cronograma semanal en: $assignedDays! Ve a la pestaña Rutinas para verlo.');
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(
-                                                content: Text(message),
+                                                content: Text(
+                                                  message,
+                                                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                                                ),
                                                 backgroundColor: const Color(0xFF1B4D3E),
                                                 behavior: SnackBarBehavior.floating,
+                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                                 duration: const Duration(seconds: 4),
                                               ),
                                             );

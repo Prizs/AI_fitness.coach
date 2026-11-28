@@ -370,9 +370,13 @@ class _AdaptiveWorkoutScreenState extends State<AdaptiveWorkoutScreen> {
     final daysStr = (result['assigned_days'] as List?)?.join(', ') ?? 'hoy';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('✅ Rutina adaptada agregada a tu cronograma ($daysStr).'),
+        content: Text(
+          '✅ Rutina adaptada agregada a tu cronograma ($daysStr).',
+          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        ),
         backgroundColor: const Color(0xFF1B4D3E),
         behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }

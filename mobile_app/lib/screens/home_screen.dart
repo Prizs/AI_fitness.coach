@@ -29,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _storage = const FlutterSecureStorage();
   String? _archetype;
   bool _checkedArchetype = false;
+  bool _surveyDismissed = false;
 
   @override
   void initState() {
@@ -176,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('🎯 Meta mensual fijada a: $g'),
+                        content: Text('🎯 Meta mensual fijada a: $g', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
                         backgroundColor: const Color(0xFF16253B),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -524,59 +525,79 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-              FutureBuilder<bool>(
-                future: DailyNotificationService.instance.isFollowupCheckinDue(DateTime.now()),
-                builder: (context, snapshot) {
-                  if (snapshot.data == true) {
-                    final todayPlan = planService.today;
-                    final title = todayPlan?['title'] ?? 'Entrenamiento del día';
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF2A1B10), Color(0xFF1E293B)],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.amberAccent.withOpacity(0.6)),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.help_outline_rounded, color: Colors.amberAccent, size: 28),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+              if (!_surveyDismissed)
+                ListenableBuilder(
+                  listenable: DailyNotificationService.instance,
+                  builder: (context, _) {
+                    return FutureBuilder<bool>(
+                      future: DailyNotificationService.instance.isFollowupCheckinDue(DateTime.now()),
+                      builder: (context, snapshot) {
+                        if (snapshot.data == true && !_surveyDismissed) {
+                          final todayPlan = planService.today;
+                          final title = todayPlan?['title'] ?? 'Entrenamiento del día';
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2A1B10), Color(0xFF1E293B)],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.amberAccent.withOpacity(0.6)),
+                            ),
+                            child: Row(
                               children: [
-                                const Text(
-                                  '¿Realizaste tu ejercicio de hoy?',
-                                  style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 13.5),
+                                const Icon(Icons.help_outline_rounded, color: Colors.amberAccent, size: 28),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text(
+                                        '¿Realizaste tu ejercicio de hoy?',
+                                        style: TextStyle(fontWeight: FontWeight.w800, color: Colors.white, fontSize: 13.5),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Sesión: ' + title + '. Responde tu encuesta de fatiga.',
+                                        style: const TextStyle(color: Colors.white70, fontSize: 11),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Sesión: ' + title + '. Responde tu encuesta de fatiga.',
-                                  style: const TextStyle(color: Colors.white70, fontSize: 11),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.amberAccent,
+                                    foregroundColor: Colors.black,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  onPressed: () async {
+                                    await FatigueCheckinDialog.show(
+                                      context,
+                                      onCompleted: () {
+                                        if (mounted) {
+                                          setState(() {
+                                            _surveyDismissed = true;
+                                          });
+                                        }
+                                      },
+                                    );
+                                    if (mounted) {
+                                      setState(() {});
+                                    }
+                                  },
+                                  child: const Text('Responder', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
                                 ),
                               ],
                             ),
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.amberAccent,
-                              foregroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            ),
-                            onPressed: () => FatigueCheckinDialog.show(context),
-                            child: const Text('Responder', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-                          ),
-                        ],
-                      ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
                     );
-                  }
-                  return const SizedBox.shrink();
-                },
-              ),
+                  },
+                ),
               Expanded(
                 child: ListView.separated(
                   itemCount: modules.length,

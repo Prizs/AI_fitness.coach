@@ -300,10 +300,12 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                         SnackBar(
                           content: Text(
                             '🔥 ¡Sesión completada y registrada! Llevas una racha de $streak sesiones seguidas. Datos guardados en tu perfil para el Coach IA.',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13.5),
                           ),
                           backgroundColor: const Color(0xFF1B4D3E),
                           duration: const Duration(seconds: 4),
                           behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                       );
                     }
@@ -620,9 +622,14 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
               });
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Ciclo semanal reiniciado. Puedes solicitar tu nueva rutina.'),
-                    backgroundColor: Color(0xFF173B45),
+                  SnackBar(
+                    content: const Text(
+                      'Ciclo semanal reiniciado. Puedes solicitar tu nueva rutina.',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                    backgroundColor: const Color(0xFF173B45),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 );
                 _openCoach();
@@ -669,9 +676,14 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
               await _service.cancelTodayRoutineForRest(reason: 'Pausa por descanso / molestia física');
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Sesión de hoy registrada como descanso y recuperación. ¡Prioriza tu salud!'),
-                    backgroundColor: Color(0xFF1B4332),
+                  SnackBar(
+                    content: const Text(
+                      'Sesión de hoy registrada como descanso y recuperación. ¡Prioriza tu salud!',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                    backgroundColor: const Color(0xFF1B4332),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 );
               }
@@ -801,9 +813,14 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                           setState(() {});
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('Sesión suspendida. Ejercicios tachados y reposo activo de 24 a 48 horas recomendado para tu ${opt['label']}.'),
+                              content: Text(
+                                'Sesión suspendida. Ejercicios tachados y reposo activo de 24 a 48 horas recomendado para tu ${opt['label']}.',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                              ),
                               backgroundColor: const Color(0xFF2D1616),
                               duration: const Duration(seconds: 5),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                           );
                         }
@@ -812,9 +829,14 @@ class _WorkoutsScreenState extends State<WorkoutsScreen> {
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text('¡Listo! Se adaptaron $count sesiones tachando ejercicios contraindicados para tu ${opt['label']}.'),
+                              content: Text(
+                                '¡Listo! Se adaptaron $count sesiones tachando ejercicios contraindicados para tu ${opt['label']}.',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                              ),
                               backgroundColor: const Color(0xFF173B45),
                               duration: const Duration(seconds: 4),
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                             ),
                           );
                         }

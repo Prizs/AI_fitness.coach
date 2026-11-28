@@ -292,28 +292,58 @@ class _FatigueCheckinDialogState extends State<FatigueCheckinDialog> {
                   ? null
                   : () async {
                       setState(() => _isSaving = true);
-                      await DailyNotificationService.instance.submitCheckinSurvey(
-                        completed: _didComplete == true,
-                        rpe: _rpe,
-                        feeling: _feeling,
-                        caloriesBurned: estimatedKcal,
-                        notes: _didComplete == true
-                            ? 'Encuesta completada satisfactoriamente'
-                            : 'No completado: $_notCompletedReason',
-                      );
+                      final nav = Navigator.of(context);
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await DailyNotificationService.instance.submitCheckinSurvey(
+                          completed: _didComplete == true,
+                          rpe: _rpe,
+                          feeling: _feeling,
+                          caloriesBurned: estimatedKcal,
+                          notes: _didComplete == true
+                              ? 'Encuesta completada satisfactoriamente'
+                              : 'No completado: $_notCompletedReason',
+                        );
+                      } catch (e) {
+                        debugPrint('Error en submitCheckinSurvey: $e');
+                      }
+
                       if (mounted) {
-                        Navigator.pop(context);
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        nav.pop();
+                        widget.onCompleted?.call();
+                        messenger.showSnackBar(
                           SnackBar(
-                            content: Text(
-                              _didComplete == true
-                                  ? '✅ ¡Excelente! Tu sesión y fatiga fueron registradas con $estimatedKcal kcal estimadas.'
-                                  : 'ℹ️ Sesión registrada como descanso. El Coach IA adaptará la sobrecarga.',
+                            behavior: SnackBarBehavior.floating,
+                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            backgroundColor: _didComplete == true
+                                ? const Color(0xFF0D5C3A)
+                                : const Color(0xFF1E3A5F),
+                            content: Row(
+                              children: [
+                                Icon(
+                                  _didComplete == true ? Icons.check_circle_rounded : Icons.info_rounded,
+                                  color: _didComplete == true ? const Color(0xFF4ADE80) : const Color(0xFF38BDF8),
+                                  size: 22,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _didComplete == true
+                                        ? '¡Excelente! Tu sesión y fatiga fueron registradas con $estimatedKcal kcal estimadas.'
+                                        : 'Sesión registrada como descanso. El Coach IA adaptará la sobrecarga.',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 13.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            backgroundColor: const Color(0xFF1B4D3E),
+                            duration: const Duration(seconds: 4),
                           ),
                         );
-                        widget.onCompleted?.call();
                       }
                     },
               child: _isSaving

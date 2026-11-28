@@ -13,6 +13,7 @@ class DailyNotificationService extends ChangeNotifier {
 
   TimeOfDay _workoutBlockTime = const TimeOfDay(hour: 18, minute: 0); // 18:00 por defecto
   bool _isInitialized = false;
+  String? _cachedLastAnsweredDate;
 
   TimeOfDay get workoutBlockTime => _workoutBlockTime;
 
@@ -26,6 +27,7 @@ class DailyNotificationService extends ChangeNotifier {
         final m = int.tryParse(parts[1]) ?? 0;
         _workoutBlockTime = TimeOfDay(hour: h, minute: m);
       }
+      _cachedLastAnsweredDate = await _storage.read(key: _lastAnsweredDateKey);
     } catch (_) {}
     _isInitialized = true;
     notifyListeners();
@@ -74,24 +76,29 @@ class DailyNotificationService extends ChangeNotifier {
 
   /// Verifica si la encuesta de fatiga y completitud ya fue respondida hoy
   Future<bool> isSurveyAnsweredToday() async {
+    final now = DateTime.now();
+    final todayStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    if (_cachedLastAnsweredDate == todayStr) {
+      return true;
+    }
     try {
       final lastDate = await _storage.read(key: _lastAnsweredDateKey);
-      if (lastDate == null) return false;
-      final now = DateTime.now();
-      final todayStr = '${now.year}-${now.month}-${now.day}';
-      return lastDate == todayStr;
-    } catch (_) {
-      return false;
-    }
+      if (lastDate != null) {
+        _cachedLastAnsweredDate = lastDate;
+        return lastDate == todayStr;
+      }
+    } catch (_) {}
+    return false;
   }
 
   Future<void> markSurveyAnsweredToday() async {
     final now = DateTime.now();
-    final todayStr = '${now.year}-${now.month}-${now.day}';
+    final todayStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    _cachedLastAnsweredDate = todayStr;
+    notifyListeners();
     try {
       await _storage.write(key: _lastAnsweredDateKey, value: todayStr);
     } catch (_) {}
-    notifyListeners();
   }
 
   /// Notificación 1: Recordatorio con 3 horas de anticipación
@@ -157,14 +164,26 @@ class DailyNotificationService extends ChangeNotifier {
     final title = todayPlan?['title'] ?? 'Entrenamiento del día';
 
     if (completed) {
-      await DBHelper.instance.recordWorkoutSession(
-        weekday: weekday,
-        title: title,
-        rpe: rpe,
-        feeling: feeling,
-        notes: notes != null ? '$notes | Calorías estimadas: $caloriesBurned kcal' : 'Calorías: $caloriesBurned kcal',
-      );
-      await WeeklyPlanService.instance.refreshWorkoutStats();
+      try {
+        await DBHelper.instance.recordWorkoutSession(
+          weekday: weekday,
+          title: title,
+          rpe: rpe,
+          feeling: feeling,
+          notes: notes != null ? '$notes | Calorías estimadas: $caloriesBurned kcal' : 'Calorías: $caloriesBurned kcal',
+        );
+        await WeeklyPlanService.instance.refreshWorkoutStats();
+      } catch (e) {
+        debugPrint('Error en recordWorkoutSession: $e');
+      }
+    } else {
+      try {
+        await WeeklyPlanService.instance.cancelTodayRoutineForRest(
+          reason: notes ?? 'Descanso programado por el usuario',
+        );
+      } catch (e) {
+        debugPrint('Error en cancelTodayRoutineForRest: $e');
+      }
     }
 
     await markSurveyAnsweredToday();
