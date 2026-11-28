@@ -515,6 +515,36 @@ CURATED_BY_INTENSITY = [
         "posture": "Retracción escapular activa y pies firmes contra el suelo.",
         "warning": "No rebotes la barra contra el pecho ni hiperextiendas muñecas.",
     },
+    # 18b. Fondos de Tríceps en Suelo o Escalón
+    {
+        "match_any": ("fondos de triceps en escalon", "fondos de triceps en suelo", "bench dip on floor", "fondos de triceps con piernas estiradas", "fondos en escalon"),
+        "exclude_any": ("silla con rodillas flexionadas",),
+        "gifs": {
+            "baja": "triceps/bench-dip-on-floor.gif",
+            "media": "triceps/bench-dip-on-floor.gif",
+            "alta": "triceps/triceps-dip.gif",
+        },
+        "biomechanics": "Extensión de codos de cadena cerrada apoyando manos en el suelo o escalón, aislando el tríceps con menor rango de estrés articular en hombros.",
+        "posture": "Manos apoyadas al ancho de caderas, codos flexionando hacia atrás pegados al torso.",
+        "warning": "No permitas que los hombros suban hacia las orejas ni abras los codos hacia afuera.",
+    },
+    # 18c. Extensiones de Tríceps en Suelo / Flexiones Cerradas Rodillas
+    {
+        "match_any": (
+            "extensiones de triceps en suelo", "extension de triceps en suelo", "apoyo en rodillas",
+            "flexiones cerradas con apoyo en pared", "flexiones cerradas para triceps", "flexiones cerradas",
+            "flexiones esfinge", "extensiones de triceps en suelo en posicion de tabla"
+        ),
+        "exclude_any": ("diamante", "fondo", "dip"),
+        "gifs": {
+            "baja": "triceps/close-grip-push-up-on-knees.gif",
+            "media": "triceps/close-grip-push-up-on-knees.gif",
+            "alta": "triceps/close-grip-push-up-on-knees.gif",
+        },
+        "biomechanics": "Empuje cerrado con soporte de rodillas o pared focalizado en la cabeza medial y lateral del tríceps braquial.",
+        "posture": "Codos rozando el torso en todo el recorrido, columna alineada y contracción sostenida en la extensión.",
+        "warning": "Mantén las muñecas en línea neutra con los antebrazos.",
+    },
     # 19. Extensiones de Tríceps (Tricep Extensions / Pushdown / Press Francés)
     {
         "match_any": ("extension de triceps", "extensiones de triceps", "press frances", "patada de triceps", "triceps tras nuca", "tricep extension"),
@@ -978,8 +1008,8 @@ CURATED_BY_INTENSITY = [
     },
     # 33b. Dominadas Supinas / Chin-ups
     {
-        "match_any": ("chin-up", "chin up", "chin-ups", "chinups", "dominada supina", "dominadas supinas", "agarre supino"),
-        "exclude_any": ("invertido", "inverted", "remo"),
+        "match_any": ("chin-up", "chin up", "chin-ups", "chinups", "dominada supina", "dominadas supinas", "dominada con agarre supino", "dominadas con agarre supino"),
+        "exclude_any": ("invertido", "inverted", "remo", "flexion", "flexiones", "push-up", "pushup", "press", "pecho", "curl"),
         "gifs": {
             "baja": "lats/chin-up.gif",
             "media": "lats/chin-up.gif",
@@ -991,8 +1021,8 @@ CURATED_BY_INTENSITY = [
     },
     # 33c. Dominadas Neutras / Paralelas
     {
-        "match_any": ("agarre neutro", "parallel grip pull", "neutral grip"),
-        "exclude_any": ("remo",),
+        "match_any": ("dominada neutra", "dominadas neutras", "dominada con agarre neutro", "dominadas con agarre neutro", "parallel grip pull up", "neutral grip pull up", "neutral grip pullup"),
+        "exclude_any": ("remo", "flexion", "flexiones", "push-up", "pushup", "pecho", "pectoral", "press", "curl"),
         "gifs": {
             "baja": "lats/pull-up-neutral-grip.gif",
             "media": "lats/pull-up-neutral-grip.gif",
@@ -1001,6 +1031,19 @@ CURATED_BY_INTENSITY = [
         "biomechanics": "Tracción vertical en plano sagital con palmas enfrentadas, protegiendo la articulación glenohumeral.",
         "posture": "Codos pegados al cuerpo traccionando hacia abajo, retracción escapular activa.",
         "warning": "Evita redondear la espalda alta.",
+    },
+    # 33c2. Flexiones de Pecho con Agarre Neutro / Libros / Bloques
+    {
+        "match_any": ("flexiones con agarre neutro", "flexion con agarre neutro", "flexiones de rodillas con agarre neutro", "agarre neutro en libros", "flexiones neutras"),
+        "exclude_any": ("dominada", "pull up", "remo"),
+        "gifs": {
+            "baja": "pectorals/kneeling-push-up-male.gif",
+            "media": "pectorals/push-up.gif",
+            "alta": "pectorals/push-up.gif",
+        },
+        "biomechanics": "Empuje horizontal de cadena cerrada con agarre neutro reduciendo la torsión en muñecas y enfocando el haz esternal del pectoral mayor.",
+        "posture": "Manos apoyadas de forma neutra sobre libros o bloques, codos a 45° del torso, columna alineada.",
+        "warning": "Evita abrir los codos en 90° para proteger los manguitos rotadores.",
     },
     # 33d. Dominadas Asistidas (Silla o Banda)
     {

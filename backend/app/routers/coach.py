@@ -1466,12 +1466,12 @@ BEGINNER_LOW_LEG_EXERCISES = [
         "secondary_muscle": "Core, Estabilizadores",
     },
     {
-        "name": "Puente de glúteos en suelo (Glute Bridge - Básico)",
+        "name": "Extensión de rodilla en silla sin peso con control (Básico)",
         "sets": 3,
-        "reps": "12-15",
-        "animation_key": "glute-bridge",
-        "primary_muscle": "Glúteos",
-        "secondary_muscle": "Isquiotibiales, Core",
+        "reps": "12-15 por pierna",
+        "animation_key": "mobility",
+        "primary_muscle": "Cuádriceps",
+        "secondary_muscle": "Rótula, Vasto medial",
     },
     {
         "name": "Curl femoral de pie sin peso o con banda (Básico)",
@@ -1525,12 +1525,12 @@ INTERMEDIATE_MID_LEG_EXERCISES = [
         "secondary_muscle": "Glúteos, Cadena posterior",
     },
     {
-        "name": "Elevación de cadera (Hip Thrust) con mancuerna (Intermedio)",
+        "name": "Extensión de piernas en máquina (Leg Extension) (Intermedio)",
         "sets": 4,
-        "reps": "12",
-        "animation_key": "hip-thrust",
-        "primary_muscle": "Glúteo Mayor",
-        "secondary_muscle": "Isquiotibiales",
+        "reps": "12-15",
+        "animation_key": "leg-extension",
+        "primary_muscle": "Cuádriceps",
+        "secondary_muscle": "Vasto externo",
     },
     {
         "name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)",
@@ -1568,11 +1568,11 @@ ADVANCED_HIGH_LEG_EXERCISES = [
         "secondary_muscle": "Cadena posterior",
     },
     {
-        "name": "Hip Thrust con barra olímpica pesada (Avanzado)",
+        "name": "Sentadilla búlgara pesada con mancuernas (Avanzado)",
         "sets": 4,
-        "reps": "10-12",
-        "animation_key": "hip-thrust",
-        "primary_muscle": "Glúteo Mayor",
+        "reps": "8-10 por pierna",
+        "animation_key": "split-squat",
+        "primary_muscle": "Cuádriceps, Piernas",
         "secondary_muscle": "Isquiotibiales",
     },
     {
@@ -2292,6 +2292,35 @@ def _is_core_exercise(name: str, primary_muscle: str) -> bool:
         "core", "abdomen", "abdominal", "recto abdominal", "oblicuo", "oblicuos", "transverso",
         "dead bug", "plank", "plancha", "crunch", "abducci", "glúteo medio", "gluteo medio"
     ))
+
+
+def _is_glute_exercise(name: str, primary_muscle: str) -> bool:
+    text = f"{name} {primary_muscle}".lower()
+    return any(k in text for k in (
+        "glute", "glúte", "hip thrust", "puente", "bridge", "patada de glúteo", "patada de gluteo", "abducci"
+    ))
+
+
+def _is_quad_exercise(name: str, primary_muscle: str) -> bool:
+    text = f"{name} {primary_muscle}".lower()
+    return any(k in text for k in (
+        "cuadriceps", "cuádriceps", "sentadilla", "squat", "prensa", "extensión de pierna", "extension de pierna",
+        "extensión de rodilla", "extension de rodilla", "zancada", "lunge", "step", "sissy", "pistol"
+    )) and not any(k in text for k in ("curl femoral", "hip thrust", "puente de glúteo", "puente de gluteo"))
+
+
+def _is_calf_exercise(name: str, primary_muscle: str) -> bool:
+    text = f"{name} {primary_muscle}".lower()
+    return any(k in text for k in (
+        "gemelo", "pantorrilla", "soleo", "sóleo", "talon", "talón", "calf", "tibial"
+    ))
+
+
+def _is_pure_leg_exercise(name: str, primary_muscle: str) -> bool:
+    """Valida aislamiento exclusivo en piernas (Cuádriceps, Isquiotibiales/Femoral y Pantorrillas/Sóleo). CERO glúteos."""
+    if _is_glute_exercise(name, primary_muscle):
+        return False
+    return _is_leg_exercise(name, primary_muscle) or _is_quad_exercise(name, primary_muscle) or _is_femoral_exercise(name, primary_muscle) or _is_calf_exercise(name, primary_muscle)
 
 
 def _sanitize_exercise_by_intensity(name: str, intensity_hint: str) -> str:
@@ -3849,6 +3878,88 @@ GYM_CHEST_POOL = [
     {"name": "Press declinado con mancuernas pesadas (Avanzado)", "primary_muscle": "Pectoral inferior", "secondary_muscle": "Tríceps", "animation_key": "bench-press"},
 ]
 
+GLUTES_POOLS = {
+    "baja": [
+        {"name": "Puente de glúteos en suelo con pausa de 2s arriba (Básico)", "sets": 3, "reps": "12-15", "animation_key": "glute-bridge", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Isquiotibiales"},
+        {"name": "Patada de glúteos en cuadrupedia controlada (Básico)", "sets": 3, "reps": "12 por pierna", "animation_key": "glute-bridge", "primary_muscle": "Glúteos", "secondary_muscle": "Core"},
+        {"name": "Abducción de cadera tumbado de lado (Clamshell) (Básico)", "sets": 3, "reps": "15 por lado", "animation_key": "mobility", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Cadera"},
+        {"name": "Elevación de pelvis isométrica en suelo 25s (Básico)", "sets": 3, "reps": "3 series", "animation_key": "glute-bridge", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Core"},
+    ],
+    "media": [
+        {"name": "Elevación de cadera (Hip Thrust) con mancuerna o barra (Intermedio)", "sets": 4, "reps": "10-12", "animation_key": "hip-thrust", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Isquiotibiales"},
+        {"name": "Puente de glúteos unilateral a una pierna (Intermedio)", "sets": 3, "reps": "10-12 por pierna", "animation_key": "glute-bridge", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Estabilizadores"},
+        {"name": "Patadas traseras en polea baja para glúteo (Intermedio)", "sets": 4, "reps": "12 por pierna", "animation_key": "glute-bridge", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Femoral"},
+        {"name": "Abducciones de cadera en máquina sentado (Intermedio)", "sets": 4, "reps": "15", "animation_key": "mobility", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Tensor de la fascia lata"},
+    ],
+    "alta": [
+        {"name": "Hip Thrust con barra olímpica pesada y pausa arriba (Avanzado)", "sets": 4, "reps": "8-10", "animation_key": "hip-thrust", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Isquiotibiales"},
+        {"name": "Hip Thrust unilateral con mancuerna pesada (Avanzado)", "sets": 4, "reps": "10 por pierna", "animation_key": "hip-thrust", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Core"},
+        {"name": "Patada de glúteo en polea con drop-set (Avanzado)", "sets": 4, "reps": "12-15", "animation_key": "glute-bridge", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Estabilidad"},
+        {"name": "Puente de glúteos con barra y pausa isométrica de 3s (Avanzado)", "sets": 4, "reps": "10-12", "animation_key": "glute-bridge", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales"},
+    ],
+}
+
+CALISTHENIC_TRICEPS_POOL = [
+    {"name": "Fondos de tríceps en silla con rodillas flexionadas (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombros", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Extensiones de tríceps contra pared con apoyo de antebrazos (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 3, "reps": "12-15"},
+    {"name": "Flexiones cerradas con apoyo en pared para tríceps (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Fondos de tríceps en escalón bajo o suelo (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Extensiones de tríceps en suelo con apoyo en rodillas (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Core", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Fondos de tríceps en silla o borde de cama (Chair Dips) (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombros", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Flexiones diamante en suelo con rodillas o completas (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral interior", "animation_key": "pushup", "sets": 3, "reps": "8-10"},
+    {"name": "Extensiones de tríceps en suelo en posición de tabla (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Core", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Fondos de tríceps con piernas estiradas al frente (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombros", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Flexiones esfinge en suelo para tríceps (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Antebrazo", "animation_key": "pushup", "sets": 3, "reps": "8-10"},
+    {"name": "Fondos de tríceps entre dos sillas con piernas elevadas (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 4, "reps": "8-10"},
+    {"name": "Flexiones diamante estrictas con pausa abajo (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 4, "reps": "8-10"},
+    {"name": "Flexiones esfinge estrictas en suelo para tríceps (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Core", "animation_key": "pushup", "sets": 4, "reps": "8-10"},
+    {"name": "Fondos de tríceps profundos entre bancos (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Pecho", "animation_key": "pushup", "sets": 4, "reps": "10-12"},
+]
+
+GYM_TRICEPS_POOL = [
+    {"name": "Extensiones de tríceps en polea con cuerda suave (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 3, "reps": "12-15"},
+    {"name": "Patada de tríceps con mancuerna ligera en banco (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Hombro posterior", "animation_key": "pushup", "sets": 3, "reps": "12-15"},
+    {"name": "Press francés en máquina suave para tríceps (Básico)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 3, "reps": "12-15"},
+    {"name": "Extensiones de tríceps en polea alta con barra recta (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 4, "reps": "10-12"},
+    {"name": "Press francés con barra Z en banco plano (Intermedio)", "primary_muscle": "Tríceps Cabeza Larga", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 4, "reps": "10-12"},
+    {"name": "Fondos en paralelas para tríceps con torso vertical (Intermedio)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral", "animation_key": "pushup", "sets": 3, "reps": "8-10"},
+    {"name": "Extensiones de tríceps sobre la cabeza en polea baja (Intermedio)", "primary_muscle": "Tríceps Cabeza Larga", "secondary_muscle": "Codo", "animation_key": "pushup", "sets": 3, "reps": "10-12"},
+    {"name": "Press de banca con agarre cerrado pesado para tríceps (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Pectoral, Codo", "animation_key": "bench-press", "sets": 4, "reps": "6-8"},
+    {"name": "Press francés pesado con mancuernas en banco plano (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Tendón del tríceps", "animation_key": "pushup", "sets": 4, "reps": "8-10"},
+    {"name": "Fondos en paralelas con lastre pesado para tríceps (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Fuerza", "animation_key": "pushup", "sets": 4, "reps": "6-8"},
+    {"name": "Extensiones en polea alta con barra en V pesadas y drop-set (Avanzado)", "primary_muscle": "Tríceps", "secondary_muscle": "Hipertrofia", "animation_key": "pushup", "sets": 4, "reps": "10-12"},
+]
+
+CALISTHENIC_BICEPS_POOL = [
+    {"name": "Curl de bíceps isométrico con toalla bajo pie (Básico)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl de bíceps con toalla a dos manos con autocarga (Básico)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl martillo isométrico con toalla bajo pie (Básico)", "primary_muscle": "Braquiorradial", "secondary_muscle": "Bíceps", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl de bíceps concentrado con garrafa de agua ligera (Básico)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl de bíceps casero con toalla bajo pie generando tensión (Intermedio)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl martillo isométrico con toalla (Intermedio)", "primary_muscle": "Braquiorradial", "secondary_muscle": "Bíceps", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl de bíceps con mochila cargada a dos manos (Intermedio)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl de bíceps unilateral con garrafa de 5L y pausa arriba (Intermedio)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Braquial", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl de bíceps unilateral pesado con mochila cargada (Avanzado)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Braquiorradial", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+    {"name": "Dominadas en agarre supino cerrado enfocadas en bíceps (Avanzado)", "primary_muscle": "Bíceps", "secondary_muscle": "Dorsal", "animation_key": "pullup", "sets": 4, "reps": "6-8"},
+    {"name": "Curl de bíceps estricto con mochila cargada y pausa isométrica de 3s (Avanzado)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Braquiorradial", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+    {"name": "Curl de bíceps invertido bajo mesa firme con peso corporal (Avanzado)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Braquial", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+]
+
+GYM_BICEPS_POOL = [
+    {"name": "Curl de bíceps sentado con mancuernas ligeras (Básico)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl martillo suave con mancuernas (Básico)", "primary_muscle": "Braquiorradial", "secondary_muscle": "Bíceps", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl de bíceps con banda elástica sentado (Básico)", "primary_muscle": "Bíceps", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl concentrado sentado con mancuerna ligera (Básico)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Braquial", "animation_key": "bicep-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Curl de bíceps con barra Z de pie (Intermedio)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 4, "reps": "10-12"},
+    {"name": "Curl martillo alternado con mancuernas (Intermedio)", "primary_muscle": "Braquiorradial", "secondary_muscle": "Bíceps", "animation_key": "bicep-curl", "sets": 4, "reps": "10-12"},
+    {"name": "Curl de bíceps en banco Scott / predicador (Intermedio)", "primary_muscle": "Bíceps", "secondary_muscle": "Braquial anterior", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl inclinado con mancuernas en banco a 45° (Intermedio)", "primary_muscle": "Bíceps Cabeza Larga", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Curl de bíceps con barra olímpica pesada de pie (Avanzado)", "primary_muscle": "Bíceps Braquial", "secondary_muscle": "Antebrazo", "animation_key": "bicep-curl", "sets": 4, "reps": "6-8"},
+    {"name": "Curl predicador pesado con barra Z y pausa abajo (Avanzado)", "primary_muscle": "Bíceps", "secondary_muscle": "Braquial", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+    {"name": "Curl martillo pesado con mancuernas alternas (Avanzado)", "primary_muscle": "Braquiorradial", "secondary_muscle": "Bíceps", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+    {"name": "Curl araña en banco inclinado con mancuernas (Avanzado)", "primary_muscle": "Bíceps Cabeza Corta", "secondary_muscle": "Pico del bíceps", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
+]
+
 
 def _normalize_exercises(
     raw_exercises,
@@ -4011,9 +4122,9 @@ def _normalize_exercises(
                 replaced_from_pool = True
 
         # D) Si el usuario pidió Solo Hombros
-        elif requested_focus in ("hombros",):
+        elif requested_focus in ("hombros", "solo_hombros"):
             if not _is_shoulder_exercise(raw_name, primary):
-                sh_pool = [e for e in upper_pool if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+                sh_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in upper_pool if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
                 fallback_ex = sh_pool[idx % len(sh_pool)] if sh_pool else upper_pool[0]
                 raw_name = fallback_ex["name"]
                 primary = fallback_ex["primary_muscle"]
@@ -4023,9 +4134,10 @@ def _normalize_exercises(
                 anim_key = fallback_ex.get("animation_key", "shoulder-press")
                 replaced_from_pool = True
 
-        # E) Si el usuario pidió piernas y la IA coló un ejercicio de otra parte, usar pool de piernas
-        elif requested_focus in ("piernas", "solo_piernas") and not _is_leg_exercise(raw_name, primary):
-            fallback_ex = leg_pool[idx % len(leg_pool)]
+        # E) Si el usuario pidió piernas (Aislamiento estricto: Cuádriceps, Isquiotibiales y Pantorrillas, CERO glúteos)
+        elif requested_focus in ("piernas", "solo_piernas") and not _is_pure_leg_exercise(raw_name, primary):
+            pure_leg = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))] or leg_pool
+            fallback_ex = pure_leg[idx % len(pure_leg)]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
             secondary = fallback_ex["secondary_muscle"]
@@ -4035,7 +4147,7 @@ def _normalize_exercises(
             replaced_from_pool = True
 
         # F) Si el usuario pidió Pecho
-        elif requested_focus in ("pecho", "pectorales") and not _is_chest_exercise(raw_name, primary):
+        elif requested_focus in ("pecho", "pectorales", "solo_pecho") and not _is_chest_exercise(raw_name, primary):
             chest_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
             fallback_ex = chest_pool[idx % len(chest_pool)]
             raw_name = fallback_ex["name"]
@@ -4046,7 +4158,7 @@ def _normalize_exercises(
             anim_key = fallback_ex.get("animation_key", "pushup")
             replaced_from_pool = True
 
-        elif requested_focus in ("espalda", "dorsales") and not _is_back_exercise(raw_name, primary):
+        elif requested_focus in ("espalda", "dorsales", "solo_espalda") and not _is_back_exercise(raw_name, primary):
             back_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
             fallback_ex = back_pool[idx % len(back_pool)]
             raw_name = fallback_ex["name"]
@@ -4058,7 +4170,7 @@ def _normalize_exercises(
             replaced_from_pool = True
 
         elif requested_focus in ("biceps", "solo_biceps") and not _is_biceps_exercise(raw_name, primary):
-            bi_pool = [e for e in all_upper if _is_biceps_exercise(e["name"], e.get("primary_muscle", ""))]
+            bi_pool = CALISTHENIC_BICEPS_POOL if is_no_equipment else (GYM_BICEPS_POOL + CALISTHENIC_BICEPS_POOL)
             fallback_ex = bi_pool[idx % len(bi_pool)] if bi_pool else upper_pool[0]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
@@ -4069,7 +4181,7 @@ def _normalize_exercises(
             replaced_from_pool = True
 
         elif requested_focus in ("triceps", "solo_triceps") and not _is_triceps_exercise(raw_name, primary):
-            tri_pool = [e for e in all_upper if _is_triceps_exercise(e["name"], e.get("primary_muscle", ""))]
+            tri_pool = CALISTHENIC_TRICEPS_POOL if is_no_equipment else (GYM_TRICEPS_POOL + CALISTHENIC_TRICEPS_POOL)
             fallback_ex = tri_pool[idx % len(tri_pool)] if tri_pool else upper_pool[0]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
@@ -4079,7 +4191,29 @@ def _normalize_exercises(
             anim_key = fallback_ex.get("animation_key", "pushup")
             replaced_from_pool = True
 
-        elif requested_focus in ("core", "solo_core") and not ("core" in primary.lower() or "abdominal" in primary.lower() or "plank" in anim_key or "crunch" in anim_key):
+        elif requested_focus in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos") and not _is_glute_exercise(raw_name, primary):
+            g_pool = GLUTES_POOLS.get(intensity_hint, GLUTES_POOLS["media"])
+            fallback_ex = g_pool[idx % len(g_pool)]
+            raw_name = fallback_ex["name"]
+            primary = fallback_ex["primary_muscle"]
+            secondary = fallback_ex.get("secondary_muscle", "Isquiotibiales")
+            sets_val = fallback_ex.get("sets", 3)
+            reps_val = fallback_ex.get("reps", "12-15")
+            anim_key = fallback_ex.get("animation_key", "glute-bridge")
+            replaced_from_pool = True
+
+        elif requested_focus in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas") and not _is_calf_exercise(raw_name, primary):
+            c_pool = CALVES_FEET_POOLS.get(intensity_hint, CALVES_FEET_POOLS["media"])
+            fallback_ex = c_pool[idx % len(c_pool)]
+            raw_name = fallback_ex["name"]
+            primary = fallback_ex["primary_muscle"]
+            secondary = fallback_ex.get("secondary_muscle", "Tobillo")
+            sets_val = fallback_ex.get("sets", 3)
+            reps_val = fallback_ex.get("reps", "15")
+            anim_key = fallback_ex.get("animation_key", "calf-raise")
+            replaced_from_pool = True
+
+        elif requested_focus in ("core", "solo_core") and not _is_core_exercise(raw_name, primary):
             fallback_ex = core_pool[idx % len(core_pool)]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
@@ -4140,51 +4274,64 @@ def _normalize_exercises(
         is_dup_gif = bool(gif_url and ((gif_url in seen_gifs) or (gif_url in seen_gifs_today)))
 
         if is_dup_global_name or is_dup_today_name or is_dup_gif or has_dup_squat:
+            cand_pool = []
+            f_norm = (requested_focus or "").lower()
+            ex_txt = (clean_name + " " + primary).lower()
+
             if affected_zone in ("rodilla", "tobillo", "pie"):
-                if any(k in (clean_name + " " + primary).lower() for k in ("core", "abdom", "plank", "crunch", "abduc")):
+                if any(k in ex_txt for k in ("core", "abdom", "plank", "crunch", "abduc")):
                     cand_pool = CORE_POOLS.get(intensity_hint, [])
-                elif any(k in (clean_name + " " + primary).lower() for k in ("pecho", "pectoral", "tricep")):
+                elif any(k in ex_txt for k in ("pecho", "pectoral", "tricep")):
                     cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
-                elif any(k in (clean_name + " " + primary).lower() for k in ("espalda", "dorsal", "remo", "bicep")):
+                elif any(k in ex_txt for k in ("espalda", "dorsal", "remo", "bicep")):
                     cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
                 else:
                     cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-            elif requested_focus in ("espalda_hombros", "hombros_espalda") or ("espalda" in (requested_focus or "") and "hombro" in (requested_focus or "")):
+
+            elif f_norm in ("espalda_hombros", "hombros_espalda") or ("espalda" in f_norm and "hombro" in f_norm):
                 cand_pool = (CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL) if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", "")) or _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
                 if not cand_pool:
                     cand_pool = CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL
-            elif is_no_equipment:
-                if any(k in (requested_focus or "").lower() for k in ("pierna", "solo_piernas")):
-                    cand_pool = leg_pool + LEGS_DAY_A_POOLS.get(intensity_hint, []) + LEGS_DAY_B_POOLS.get(intensity_hint, [])
-                elif affected_zone == "hombro":
-                    cand_pool = leg_pool + LEGS_DAY_A_POOLS.get(intensity_hint, []) + LEGS_DAY_B_POOLS.get(intensity_hint, [])
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("pecho", "pectoral")):
-                    cand_pool = CALISTHENIC_CHEST_POOL
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("espalda", "dorsal", "remo")):
-                    cand_pool = CALISTHENIC_BACK_POOL
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("hombro", "deltoid")):
-                    cand_pool = CALISTHENIC_SHOULDERS_POOL
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("core", "abdom", "plank", "crunch")):
-                    cand_pool = CORE_POOLS.get(intensity_hint, [])
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("pierna", "cuadriceps", "femoral", "gluteo")):
-                    cand_pool = leg_pool + LEGS_DAY_A_POOLS.get(intensity_hint, [])
-                else:
-                    cand_pool = UPPER_BODY_POOLS.get(intensity_hint, []) if "superior" in (requested_focus or "") else leg_pool
+            elif f_norm in ("piernas_hombros", "hombros_piernas") or ("pierna" in f_norm and "hombro" in f_norm):
+                sh_cands = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+                pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
+                cand_pool = pure_legs + sh_cands
+            elif f_norm in ("pecho_femorales", "femorales_pecho") or ("pecho" in f_norm and "femoral" in f_norm):
+                ch_cands = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
+                fem_cands = [e for e in leg_pool if _is_femoral_exercise(e["name"], e.get("primary_muscle", ""))]
+                cand_pool = ch_cands + fem_cands
+
+            # Aislamiento Anatómico Estricto por Grupo Solicitado
+            elif f_norm in ("triceps", "solo_triceps") or _is_triceps_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_TRICEPS_POOL if is_no_equipment else (GYM_TRICEPS_POOL + CALISTHENIC_TRICEPS_POOL)
+            elif f_norm in ("biceps", "solo_biceps") or _is_biceps_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_BICEPS_POOL if is_no_equipment else (GYM_BICEPS_POOL + CALISTHENIC_BICEPS_POOL)
+            elif f_norm in ("pecho", "solo_pecho", "pectorales") or _is_chest_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else (GYM_CHEST_POOL + CALISTHENIC_CHEST_POOL)
+            elif f_norm in ("espalda", "solo_espalda", "dorsales") or _is_back_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
+            elif f_norm in ("hombros", "solo_hombros") or _is_shoulder_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+            elif f_norm in ("core", "solo_core", "abdomen") or _is_core_exercise(clean_name, primary):
+                cand_pool = CORE_POOLS.get(intensity_hint, [])
+            elif f_norm in ("aerobicos", "solo_cardio", "cardio") or _is_cardio_aerobic_exercise(clean_name, primary):
+                cand_pool = MOBILITY_CARDIO_POOLS.get(intensity_hint, [])
+            elif f_norm in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos") or _is_glute_exercise(clean_name, primary):
+                cand_pool = GLUTES_POOLS.get(intensity_hint, GLUTES_POOLS["media"])
+            elif f_norm in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas") or _is_calf_exercise(clean_name, primary):
+                cand_pool = CALVES_FEET_POOLS.get(intensity_hint, CALVES_FEET_POOLS["media"])
+            elif f_norm in ("piernas", "solo_piernas", "pierna", "solo_pierna") or any(k in f_norm for k in ("pierna", "cuadricep", "femoral")):
+                # CERO GLÚTEOS en piernas puras
+                pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
+                extra_legs = [e for e in (LEGS_DAY_A_POOLS.get(intensity_hint, []) + LEGS_DAY_B_POOLS.get(intensity_hint, [])) if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
+                cand_pool = pure_legs + extra_legs
+            elif "superior" in f_norm or "torso" in f_norm:
+                cand_pool = UPPER_BODY_POOLS.get(intensity_hint, [])
             else:
-                if any(k in (requested_focus or "").lower() for k in ("pierna", "solo_piernas")):
-                    cand_pool = leg_pool + LEGS_DAY_A_POOLS.get(intensity_hint, [])
-                elif affected_zone == "hombro":
-                    cand_pool = leg_pool + LEGS_DAY_A_POOLS.get(intensity_hint, [])
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("pecho", "pectoral")):
-                    cand_pool = GYM_CHEST_POOL
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("espalda", "dorsal", "remo")):
-                    cand_pool = [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("hombro", "deltoid")):
-                    cand_pool = [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-                elif any(k in (clean_name + " " + primary + " " + (requested_focus or "")).lower() for k in ("core", "abdom", "plank", "crunch")):
-                    cand_pool = CORE_POOLS.get(intensity_hint, [])
+                if any(k in ex_txt for k in ("pecho", "espalda", "hombro", "bicep", "tricep", "brazo", "pushup", "press", "remo")):
+                    cand_pool = upper_pool
                 else:
-                    cand_pool = UPPER_BODY_POOLS.get(intensity_hint, []) if "superior" in (requested_focus or "") else leg_pool
+                    cand_pool = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
 
             # Prioridad 1: Candidato no visto globalmente en toda la semana ni hoy
             found_unique = False
@@ -4235,7 +4382,21 @@ def _normalize_exercises(
                         break
 
             if not found_unique:
-                continue
+                # Prioridad 3: Si se agotaron candidatos no vistos hoy, ciclar dentro del MISMO cand_pool anatómico
+                if cand_pool:
+                    cand_fb = cand_pool[idx % len(cand_pool)]
+                    cand_clean, cand_prim, cand_anim = _sanitize_exercise_by_equipment(
+                        cand_fb["name"], cand_fb["primary_muscle"], cand_fb.get("animation_key", "pushup"), is_no_equipment
+                    )
+                    clean_name = cand_clean
+                    primary = cand_prim
+                    anim_key = cand_anim
+                    base_norm = re.sub(r"\(.*?\)", "", cand_clean).strip().lower()
+                    gif_meta = get_exercise_gif(cand_clean, muscle=cand_prim, intensity=intensity_hint, is_no_equipment=is_no_equipment)
+                    gif_url = (gif_meta.get("url") or "").strip()
+                    found_unique = True
+                else:
+                    continue
 
         seen_names_today.add(base_norm)
         seen_names.add(base_norm)
