@@ -414,7 +414,7 @@ CURATED_BY_INTENSITY = [
     # 12. Elevación de Talones Unipodal (Single Leg Calf Raise)
     {
         "match_any": ("talon unipodal", "talones unipodal", "pantorrilla unipodal", "gemelo unipodal", "unipodal en escalon", "talones a una pierna", "talon a una pierna", "unipodales lentas"),
-        "exclude_any": (),
+        "exclude_any": ("deslizamiento", "deslizador", "curl", "isquio", "femoral", "puente", "toalla", "cadera"),
         "gifs": {
             "baja": "calves/band-single-leg-calf-raise.gif",
             "media": "calves/dumbbell-single-leg-calf-raise.gif",
@@ -427,7 +427,7 @@ CURATED_BY_INTENSITY = [
     # 13. Elevación de Talones Sentado / Sóleo (Seated Calf / Soleus)
     {
         "match_any": ("talon sentado", "talones sentado", "soleo sentado", "soleo en silla", "talones en silla", "seated calf", "batatas sentado", "batata sentado", "en cuclillas asistido"),
-        "exclude_any": (),
+        "exclude_any": ("deslizamiento", "deslizador", "curl", "isquio", "femoral", "puente", "toalla", "cadera"),
         "gifs": {
             "baja": "calves/seated-calf-stretch-male.gif",
             "media": "calves/lever-seated-calf-raise.gif",
@@ -468,7 +468,7 @@ CURATED_BY_INTENSITY = [
         "match_any": ("flexiones diamante", "flexion diamante", "diamond push", "flexion manos juntas"),
         "exclude_any": (),
         "gifs": {
-            "baja": "triceps/close-grip-push-up-on-knees.gif",
+            "baja": "triceps/diamond-push-up.gif",
             "media": "triceps/diamond-push-up.gif",
             "alta": "triceps/diamond-push-up.gif",
         },
@@ -1307,7 +1307,7 @@ CURATED_BY_INTENSITY = [
     },
     # 26. Deslizamiento de talones alternado en suelo con toalla
     {
-        "match_any": ("deslizamiento de talones", "deslizamiento de talón", "talones alternado", "deslizamiento de talones alternado"),
+        "match_any": ("deslizamiento de talones", "deslizamiento de talón", "deslizamiento de talon", "deslizamiento unilateral de talón", "deslizamiento unilateral de talon", "talones alternado", "deslizamiento de talones alternado"),
         "exclude_any": ("elevacion de talon", "elevacion de talones", "elevación de talones", "soleo", "gemelo"),
         "gifs": {
             "baja": "https://ai-fitness-coach-wlg3.onrender.com/static/sliding-leg-curl-on-floor-with-towel.gif",

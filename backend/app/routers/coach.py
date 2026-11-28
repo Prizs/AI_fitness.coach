@@ -867,7 +867,8 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
         has_femorales = any(w in t_clean for w in ("femoral", "femorales", "isquio", "isquios", "isquiotibial", "isquiotibiales"))
         has_quads = any(w in t_clean for w in ("cuadriceps", "cuádriceps", "vasto"))
         has_glutes = any(w in t_clean for w in ("gluteo", "glúteo", "gluteos", "glúteos", "cadera", "hip thrust"))
-        has_legs = any(w in t_clean for w in ("pierna", "piernas", "tren inferior")) or has_femorales or has_quads or has_glutes or has_calves
+        has_calves = any(w in t_clean for w in ("pantorrilla", "pantorrillas", "gemelo", "gemelos", "batata", "batatas", "soleo", "sóleo", "tobillo", "tobillos", "tibial")) or any(w in t_clean.split() for w in ("pie", "pies"))
+        has_legs = any(w in t_clean for w in ("pierna", "piernas", "tren inferior"))
 
         has_hombros = any(w in t_clean for w in ("hombro", "hombros", "deltoide", "deltoides", "press militar"))
         has_pecho = any(w in t_clean for w in ("pecho", "pechos", "pectoral", "pectorales", "flexiones de pecho", "banca", "apertura"))
@@ -892,6 +893,14 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
             "solo brazo", "solo brazos"
         ))
         if is_single_exclusive:
+            if has_femorales and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
+                return "femorales_isquios"
+            if has_glutes and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
+                return "gluteos"
+            if has_quads and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
+                return "cuadriceps"
+            if has_calves and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
+                return "pantorrillas_pies"
             if has_legs and not (has_pecho or has_espalda or has_hombros or has_triceps or has_biceps):
                 return "piernas"
             if has_pecho and not (has_espalda or has_legs or has_hombros or has_triceps or has_biceps):
@@ -906,12 +915,6 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
                 return "triceps"
             if has_core and not (has_pecho or has_espalda or has_legs or has_hombros or has_triceps or has_biceps):
                 return "core"
-            if has_quads:
-                return "cuadriceps"
-            if has_femorales:
-                return "femorales_isquios"
-            if has_glutes:
-                return "gluteos"
 
         # Prioridad Absoluta: Petición explícita de Hombros y Espalda
         if (has_espalda and has_hombros) or ("hombro" in t_clean and "espalda" in t_clean):
@@ -1027,11 +1030,11 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
             return "solo_tren_superior"
 
         # Sub-áreas aisladas de pierna
-        if has_quads and not any(w in t_clean for w in ("pierna", "piernas", "tren inferior", "pecho", "espalda", "core", "abdomen", "brazo", "brazos")):
+        if has_quads and not any(w in t_clean for w in ("pecho", "espalda", "core", "abdomen", "brazo", "brazos", "hombro", "hombros")):
             return "cuadriceps"
-        if has_femorales and not any(w in t_clean for w in ("pierna", "piernas", "tren inferior", "pecho", "espalda", "core", "abdomen", "brazo", "brazos")):
+        if has_femorales and not any(w in t_clean for w in ("pecho", "espalda", "core", "abdomen", "brazo", "brazos", "hombro", "hombros")):
             return "femorales_isquios"
-        if has_glutes and not any(w in t_clean for w in ("pierna", "piernas", "tren inferior", "pecho", "espalda", "core", "abdomen", "brazo", "brazos")):
+        if has_glutes and not any(w in t_clean for w in ("pecho", "espalda", "core", "abdomen", "brazo", "brazos", "hombro", "hombros")):
             return "gluteos"
 
         # Solicitud de solo hombros
@@ -1879,12 +1882,12 @@ CORE_POOLS = {
             "secondary_muscle": "Oblicuos",
         },
         {
-            "name": "Remo en polea para control postural (Intermedio)",
+            "name": "Plancha lateral isométrica en antebrazo para oblicuos (Intermedio)",
             "sets": 3,
-            "reps": "12",
-            "animation_key": "row",
-            "primary_muscle": "Espalda Media, Trapecio Medio",
-            "secondary_muscle": "Core",
+            "reps": "30 seg por lado",
+            "animation_key": "plank",
+            "primary_muscle": "Oblicuos, Core",
+            "secondary_muscle": "Estabilizadores",
         },
     ],
     "alta": [
@@ -1913,12 +1916,12 @@ CORE_POOLS = {
             "secondary_muscle": "Oblicuos",
         },
         {
-            "name": "Remo inclinado pesado para cadena posterior alta (Avanzado)",
+            "name": "Hollow Body Hold estático en suelo (Avanzado)",
             "sets": 4,
-            "reps": "8-10",
-            "animation_key": "row",
-            "primary_muscle": "Espalda Alta, Erectores",
-            "secondary_muscle": "Core",
+            "reps": "30-40 seg",
+            "animation_key": "plank",
+            "primary_muscle": "Core Total, Recto Abdominal",
+            "secondary_muscle": "Transverso",
         },
     ],
 }
@@ -2208,13 +2211,14 @@ def _is_leg_exercise(name: str, primary_muscle: str) -> bool:
         "puente", "bridge", "hip thrust", "glute", "glúte", "cuadriceps", "cuádriceps",
         "quad", "isquio", "femoral", "hamstring", "gemelo", "pantorrilla", "talon",
         "talón", "calf", "abduc", "aduc", "pierna", "step", "cajon", "cajón", "peso muerto", "deadlift",
+        "sóleo", "soleo", "tobillo", "tobillos", "tibial", "pogo", "aquiles"
     )
     upper_terms = (
         "pecho", "pectoral", "banca", "bench press", "dominada", "pull up", "jalon",
         "remo", "biceps", "bíceps", "triceps", "tríceps", "press militar", "hombro",
         "deltoides", "antebrazo", "muñeca", "wrist", "crunch", "oblicuo", "tórax", "torax",
     )
-    if any(u in text for u in upper_terms) and not any(l in text for l in ("sentadilla", "zancada", "pierna", "isquio", "femoral", "glute", "glúte", "cuadriceps", "cuádriceps", "gemelo")):
+    if any(u in text for u in upper_terms) and not any(l in text for l in ("sentadilla", "zancada", "pierna", "isquio", "femoral", "glute", "glúte", "cuadriceps", "cuádriceps", "gemelo", "soleo", "sóleo")):
         return False
     return any(l in text for l in leg_terms)
 
@@ -2223,7 +2227,7 @@ def _is_shoulder_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     if any(k in text for k in ("bicep", "bícep", "curl", "dorsal", "remo", "row", "jalon", "jalón", "cuadriceps", "cuádriceps", "gluteo", "glúteo")):
         return False
-    if any(k in text for k in ("flexion", "flexión", "pushup", "push-up")) and not any(k in text for k in ("en pica", "pike", "handstand", "pino")):
+    if any(k in text for k in ("flexion", "flexión", "pushup", "push-up")) and not any(k in text for k in ("en pica", "pike", "handstand", "pino", "dolphin", "delfín", "delfin")):
         return False
     if "pectoral" in primary_muscle.lower() and not any(k in text for k in ("en pica", "pike")):
         return False
@@ -2231,7 +2235,7 @@ def _is_shoulder_exercise(name: str, primary_muscle: str) -> bool:
         "hombro", "deltoid", "militar", "lateral-raise", "shoulder-press",
         "elevacion lateral", "elevación lateral", "elevaciones lateral",
         "pájaro", "pajaro", "face pull", "pike", "en pica", "press frontal",
-        "y-t-w", "handstand", "pino"
+        "y-t-w", "handstand", "pino", "dolphin", "delfín", "delfin", "wall slide"
     ))
 
 
@@ -2249,14 +2253,16 @@ def _is_back_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     return any(k in text for k in (
         "espalda", "dorsal", "remo", "row", "jalon", "jalón", "dominada",
-        "pull up", "pullup", "pulldown", "pullover", "romboides", "trapecio"
+        "pull up", "pullup", "pulldown", "pullover", "romboides", "trapecio",
+        "erectores", "erector", "lumbar", "lumbares", "superman", "escapular"
     ))
 
 
 def _is_femoral_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     return any(k in text for k in (
-        "femoral", "isquio", "hamstring", "curl femoral", "buenos días", "buenos dias", "peso muerto rumano"
+        "femoral", "isquio", "hamstring", "curl femoral", "buenos días", "buenos dias", "peso muerto rumano",
+        "deslizamiento de talones", "deslizamiento de talón", "deslizamiento de talon", "deslizamiento unilateral de talón", "deslizamiento unilateral de talon", "marcha de puente", "nordic", "nórdico", "bisagra de cadera"
     ))
 
 
@@ -2300,7 +2306,7 @@ def _is_core_exercise(name: str, primary_muscle: str) -> bool:
 def _is_glute_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     return any(k in text for k in (
-        "glute", "glúte", "hip thrust", "puente", "bridge", "patada de glúteo", "patada de gluteo", "abducci"
+        "glute", "glúte", "hip thrust", "puente", "bridge", "patada de glúteo", "patada de gluteo", "abducci", "clamshell", "frog pump", "fire hydrant"
     ))
 
 
@@ -2309,13 +2315,15 @@ def _is_quad_exercise(name: str, primary_muscle: str) -> bool:
     return any(k in text for k in (
         "cuadriceps", "cuádriceps", "sentadilla", "squat", "prensa", "extensión de pierna", "extension de pierna",
         "extensión de rodilla", "extension de rodilla", "zancada", "lunge", "step", "sissy", "pistol"
-    )) and not any(k in text for k in ("curl femoral", "hip thrust", "puente de glúteo", "puente de gluteo"))
+    )) and not any(k in text for k in (
+        "curl femoral", "hip thrust", "puente de glúteo", "puente de gluteo", "peso muerto", "deadlift", "isquio", "femoral", "buenos días", "buenos dias"
+    ))
 
 
 def _is_calf_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     return any(k in text for k in (
-        "gemelo", "pantorrilla", "soleo", "sóleo", "talon", "talón", "calf", "tibial"
+        "gemelo", "pantorrilla", "soleo", "sóleo", "talon", "talón", "calf", "tibial", "tobillo", "pogo", "pies", "pie"
     ))
 
 
@@ -3963,6 +3971,130 @@ GYM_BICEPS_POOL = [
     {"name": "Curl araña en banco inclinado con mancuernas (Avanzado)", "primary_muscle": "Bíceps Cabeza Corta", "secondary_muscle": "Pico del bíceps", "animation_key": "bicep-curl", "sets": 4, "reps": "8-10"},
 ]
 
+CALISTHENIC_HAMSTRINGS_POOL = [
+    {"name": "Curl femoral en suelo con deslizador o toalla en piso liso (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior", "animation_key": "leg-curl", "sets": 3, "reps": "10-12"},
+    {"name": "Buenos días con manos tras nuca y control motor (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Erectores espinales", "animation_key": "deadlift", "sets": 3, "reps": "10-12"},
+    {"name": "Peso muerto rumano unilateral con peso corporal y equilibrio (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Estabilidad", "animation_key": "deadlift", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Deslizamiento de talones alternado en suelo con toalla (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Bíceps Femoral", "animation_key": "leg-curl", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Puente de cadera con talones alejados 10cm en suelo (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos", "animation_key": "glute-bridge", "sets": 3, "reps": "12-15"},
+    {"name": "Bisagra de cadera de pie contra la pared (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Lumbar", "animation_key": "deadlift", "sets": 3, "reps": "12-15"},
+    {"name": "Contracción isométrica de isquios en decúbito prono (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Poplíteo", "animation_key": "leg-curl", "sets": 3, "reps": "15 por pierna"},
+    {"name": "Peso muerto rumano unilateral con peso corporal y balance (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos", "animation_key": "deadlift", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Puente de isquiotibiales con talones alejados en suelo (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos", "animation_key": "glute-bridge", "sets": 3, "reps": "12"},
+    {"name": "Buenos días con pausa isométrica abajo (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior", "animation_key": "deadlift", "sets": 3, "reps": "10"},
+    {"name": "Peso muerto a una pierna apoyado en pared (Kickstand RDL) (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteo", "animation_key": "deadlift", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Puente de isquiotibiales con elevación de puntas de pie (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Sóleo", "animation_key": "glute-bridge", "sets": 3, "reps": "12"},
+    {"name": "Marcha de puente con talones caminando en suelo (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Core", "animation_key": "glute-bridge", "sets": 3, "reps": "8 pasos"},
+    {"name": "Deslizamiento unilateral de talón con toalla (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Bíceps femoral", "animation_key": "leg-curl", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Curl nórdico excéntrico asistido frenando la caída (Avanzado)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior", "animation_key": "leg-curl", "sets": 4, "reps": "6-8"},
+    {"name": "Curl nórdico excéntrico completo en suelo con soporte (Avanzado)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior", "animation_key": "leg-curl", "sets": 4, "reps": "6-8"},
+]
+
+GYM_HAMSTRINGS_POOL = [
+    {"name": "Curl femoral acostado en máquina suave (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Gemelos", "animation_key": "leg-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Peso muerto rumano con mancuernas ligeras (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos", "animation_key": "deadlift", "sets": 3, "reps": "10-12"},
+    {"name": "Curl femoral sentado en máquina (Básico)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Poplíteo", "animation_key": "leg-curl", "sets": 3, "reps": "12-15"},
+    {"name": "Peso muerto rumano con barra (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos, Lumbar", "animation_key": "deadlift", "sets": 4, "reps": "8-10"},
+    {"name": "Curl femoral tumbado en máquina pesada (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Bíceps femoral", "animation_key": "leg-curl", "sets": 4, "reps": "10-12"},
+    {"name": "Peso muerto con piernas semirrígidas con mancuernas (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior", "animation_key": "deadlift", "sets": 3, "reps": "10"},
+    {"name": "Buenos días con barra en trapecio (Intermedio)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Erectores", "animation_key": "deadlift", "sets": 3, "reps": "10"},
+    {"name": "Peso muerto rumano pesado con barra olímpica (Avanzado)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Cadena posterior pesada", "animation_key": "deadlift", "sets": 4, "reps": "6-8"},
+    {"name": "Curl femoral en máquina a una pierna (Avanzado)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Fuerza unilateral", "animation_key": "leg-curl", "sets": 4, "reps": "8-10"},
+    {"name": "Glute Ham Raise (GHR) en banco especializado (Avanzado)", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos", "animation_key": "leg-curl", "sets": 4, "reps": "6-8"},
+]
+
+CALISTHENIC_QUADS_POOL = [
+    {"name": "Sentadilla libre asistida en silla con peso corporal (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "squat", "sets": 3, "reps": "10-12"},
+    {"name": "Step-ups en escalón bajo con control excéntrico (Básico)", "primary_muscle": "Cuádriceps, Piernas", "secondary_muscle": "Estabilidad", "animation_key": "split-squat", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Zancada estática asistida con apoyo en pared (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Isquiotibiales", "animation_key": "lunge", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Extensión de rodilla en silla sin peso con control (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Rótula", "animation_key": "leg-extension", "sets": 3, "reps": "12-15"},
+    {"name": "Sentadilla cosaca suave con apoyo para movilidad frontal (Básico)", "primary_muscle": "Cuádriceps, Aductores", "secondary_muscle": "Cadera", "animation_key": "squat", "sets": 3, "reps": "8 por lado"},
+    {"name": "Sentadilla isométrica apoyado en pared (Wall Sit 25s) (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Rótula", "animation_key": "squat", "sets": 3, "reps": "25-30s"},
+    {"name": "Sentadilla profunda con apoyo en marco de puerta (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "squat", "sets": 3, "reps": "10-12"},
+    {"name": "Subidas cortas a escalón o libro grueso con control (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Tobillo", "animation_key": "split-squat", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Sentadilla libre profunda con peso corporal (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos, Core", "animation_key": "squat", "sets": 3, "reps": "12-15"},
+    {"name": "Step-ups dinámicos en silla o banco (Intermedio)", "primary_muscle": "Cuádriceps, Piernas", "secondary_muscle": "Estabilidad", "animation_key": "split-squat", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Sentadilla búlgara con pie en silla o cama con peso corporal (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos, Estabilizadores", "animation_key": "split-squat", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Sentadilla isométrica en pared (Wall Sit 45s) (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Vasto medial", "animation_key": "squat", "sets": 3, "reps": "45s"},
+    {"name": "Zancadas frontales alternas con peso corporal (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Isquiotibiales", "animation_key": "lunge", "sets": 3, "reps": "12 alternadas"},
+    {"name": "Sentadilla libre profunda con peso corporal y pausa de 2s (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "squat", "sets": 3, "reps": "10-12"},
+    {"name": "Sentadilla pistol asistida apoyado en marco (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "squat", "sets": 3, "reps": "6-8 por pierna"},
+    {"name": "Zancadas hacia atrás (Reverse Lunges) en suelo (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Isquiotibiales", "animation_key": "lunge", "sets": 3, "reps": "10 por pierna"},
+]
+
+GYM_QUADS_POOL = [
+    {"name": "Prensa de piernas en máquina suave (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "leg-press", "sets": 3, "reps": "12-15"},
+    {"name": "Extensiones de cuádriceps en máquina (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Rótula", "animation_key": "leg-extension", "sets": 3, "reps": "12-15"},
+    {"name": "Sentadilla en máquina Smith guiada (Básico)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "squat", "sets": 3, "reps": "10-12"},
+    {"name": "Sentadilla con barra tras nuca (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos, Core", "animation_key": "squat", "sets": 4, "reps": "8-10"},
+    {"name": "Prensa inclinada a 45° pesada (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteos", "animation_key": "leg-press", "sets": 4, "reps": "10-12"},
+    {"name": "Sentadilla búlgara con mancuernas (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Glúteo medio", "animation_key": "split-squat", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Sentadilla Hack en máquina (Intermedio)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Vasto externo", "animation_key": "squat", "sets": 4, "reps": "10-12"},
+    {"name": "Sentadilla frontal con barra olímpica (Avanzado)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Core, Vasto medial", "animation_key": "squat", "sets": 4, "reps": "6-8"},
+    {"name": "Extensiones de cuádriceps con drop-set pesado (Avanzado)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Hipertrofia", "animation_key": "leg-extension", "sets": 4, "reps": "10-12"},
+    {"name": "Prensa de piernas unilateral pesada (Avanzado)", "primary_muscle": "Cuádriceps", "secondary_muscle": "Estabilidad", "animation_key": "leg-press", "sets": 4, "reps": "8-10"},
+]
+
+CALISTHENIC_GLUTES_POOL = [
+    {"name": "Puente de glúteos en suelo con pausa de 2s (Básico)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales", "animation_key": "glute-bridge", "sets": 3, "reps": "12-15"},
+    {"name": "Patada de glúteos en cuadrupedia (Básico)", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Core", "animation_key": "bench-hip-extension", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Abducción de cadera tumbado de lado (Clamshell) (Básico)", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Cadera", "animation_key": "side-hip-abduction", "sets": 3, "reps": "15 por pierna"},
+    {"name": "Puente de glúteos con rodillas juntas presionando almohada (Básico)", "primary_muscle": "Glúteos, Aductores", "secondary_muscle": "Pelvis", "animation_key": "glute-bridge", "sets": 3, "reps": "12-15"},
+    {"name": "Elevación lateral de pierna recta en el suelo (Básico)", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Estabilizadores", "animation_key": "side-hip-abduction", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Puente de glúteos con pies elevados 5cm en cojín (Básico)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales", "animation_key": "glute-bridge", "sets": 3, "reps": "12-15"},
+    {"name": "Extensión de cadera de pie apoyado en pared (Básico)", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Estabilidad", "animation_key": "bench-hip-extension", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Círculos de cadera en cuadrupedia (Fire Hydrant) (Básico)", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Pelvis", "animation_key": "glute-bridge", "sets": 3, "reps": "10 por lado"},
+    {"name": "Elevación de cadera (Hip Thrust) con espalda en sofá o silla (Intermedio)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales", "animation_key": "hip-thrust", "sets": 4, "reps": "12"},
+    {"name": "Puente de glúteos unilateral en suelo con pierna extendida (Intermedio)", "primary_muscle": "Glúteos", "secondary_muscle": "Core", "animation_key": "glute-bridge", "sets": 3, "reps": "10 por pierna"},
+    {"name": "Patada de glúteos en cuadrupedia con pausa de 3s arriba (Intermedio)", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Isquios", "animation_key": "bench-hip-extension", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Sentadilla sumo libre con pausa profunda isométrica (Intermedio)", "primary_muscle": "Glúteos, Aductores", "secondary_muscle": "Cuádriceps", "animation_key": "squat", "sets": 3, "reps": "10-12"},
+    {"name": "Frog Pumps en suelo uniendo plantas de los pies (Intermedio)", "primary_muscle": "Glúteos", "secondary_muscle": "Aductores", "animation_key": "glute-bridge", "sets": 3, "reps": "15-20"},
+    {"name": "Clamshells elevados con cadera despegada del suelo (Intermedio)", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Core", "animation_key": "side-hip-abduction", "sets": 3, "reps": "12 por lado"},
+]
+
+GYM_GLUTES_POOL = [
+    {"name": "Hip Thrust con barra en banco (Básico)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales", "animation_key": "hip-thrust", "sets": 3, "reps": "10-12"},
+    {"name": "Patada de glúteo en polea baja (Básico)", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Core", "animation_key": "bench-hip-extension", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Abducción de cadera en máquina sentada (Básico)", "primary_muscle": "Glúteo Medio", "secondary_muscle": "Cadera", "animation_key": "side-hip-abduction", "sets": 3, "reps": "15"},
+    {"name": "Hip Thrust pesado con barra y almohadilla (Intermedio)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquios", "animation_key": "hip-thrust", "sets": 4, "reps": "8-10"},
+    {"name": "Sentadilla sumo pesada con mancuerna en banco (Intermedio)", "primary_muscle": "Glúteos, Aductores", "secondary_muscle": "Cuádriceps", "animation_key": "squat", "sets": 4, "reps": "10"},
+    {"name": "Prensa inclinada con pies altos y separados para glúteos (Intermedio)", "primary_muscle": "Glúteos", "secondary_muscle": "Isquiotibiales", "animation_key": "leg-press", "sets": 4, "reps": "10-12"},
+    {"name": "Patada de glúteos en máquina multicadera (Intermedio)", "primary_muscle": "Glúteo Mayor", "secondary_muscle": "Estabilidad", "animation_key": "bench-hip-extension", "sets": 3, "reps": "12 por lado"},
+    {"name": "Hip Thrust pesado con pausa isométrica de 3s (Avanzado)", "primary_muscle": "Glúteos", "secondary_muscle": "Fuerza máxima", "animation_key": "hip-thrust", "sets": 4, "reps": "6-8"},
+    {"name": "Peso muerto sumo con barra olímpica pesada (Avanzado)", "primary_muscle": "Glúteos", "secondary_muscle": "Cadena posterior", "animation_key": "deadlift", "sets": 4, "reps": "6-8"},
+    {"name": "Puente de glúteos unilateral pesado con mancuerna (Avanzado)", "primary_muscle": "Glúteos", "secondary_muscle": "Estabilidad pélvica", "animation_key": "glute-bridge", "sets": 4, "reps": "8 por lado"},
+]
+
+CALISTHENIC_CALVES_POOL = [
+    {"name": "Elevación de talones de pie con apoyo en pared (Básico)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo, Tobillo", "animation_key": "calf-raise", "sets": 3, "reps": "15-20"},
+    {"name": "Caminata controlada de talones y de puntillas en casa (Básico)", "primary_muscle": "Pantorrillas, Sóleo, Pies", "secondary_muscle": "Arco Plantar", "animation_key": "calf-raise", "sets": 3, "reps": "30 seg"},
+    {"name": "Elevaciones de talones de pie con pies paralelos y apoyo suave (Básico)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Tobillos", "animation_key": "calf-raise", "sets": 3, "reps": "15-20"},
+    {"name": "Elevación de puntas de pie de pie apoyado en pared (Tibial) (Básico)", "primary_muscle": "Tibial Anterior", "secondary_muscle": "Tobillo", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Elevación de talones de pie con pausa de 2s arriba (Básico)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Elevación de talones sentado en silla con presión manual (Básico)", "primary_muscle": "Sóleo (Batata profunda)", "secondary_muscle": "Tendón de Aquiles", "animation_key": "calf-raise", "sets": 3, "reps": "15-20"},
+    {"name": "Elevación isométrica de talones sentado manteniendo 5s (Básico)", "primary_muscle": "Sóleo", "secondary_muscle": "Tobillo", "animation_key": "calf-raise", "sets": 3, "reps": "12"},
+    {"name": "Elevación de talones sentado con rodillas flexionadas a 90° (Básico)", "primary_muscle": "Sóleo (Batata profunda)", "secondary_muscle": "Tendón", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Bombeo rítmico de tobillos sentado en silla (Básico)", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Circulación", "animation_key": "calf-raise", "sets": 3, "reps": "20"},
+    {"name": "Elevación de talones sentado descalzo sobre libro plano (Básico)", "primary_muscle": "Sóleo", "secondary_muscle": "Fascia plantar", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Retención isométrica de sóleo sentado 15s con pies juntos (Básico)", "primary_muscle": "Sóleo", "secondary_muscle": "Tobillos", "animation_key": "calf-raise", "sets": 3, "reps": "15s"},
+    {"name": "Elevación de talones unipodal en escalón o libro grueso (Intermedio)", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Estabilidad del Pie y Tobillo", "animation_key": "calf-raise", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Elevación de talones en escalón con rango completo y estiramiento (Intermedio)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo", "animation_key": "calf-raise", "sets": 4, "reps": "15"},
+    {"name": "Pogo jumps / Saltos elásticos de tobillo en sitio (Intermedio)", "primary_muscle": "Tendón de Aquiles, Sóleo", "secondary_muscle": "Fascia Plantar", "animation_key": "calf-raise", "sets": 3, "reps": "20"},
+]
+
+GYM_CALVES_POOL = [
+    {"name": "Elevación de talones de pie en máquina suave (Básico)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Elevación de talones en prensa 45° suave (Básico)", "primary_muscle": "Gemelos", "secondary_muscle": "Tobillo", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Elevación de talones sentado en máquina de sóleo (Básico)", "primary_muscle": "Sóleo", "secondary_muscle": "Pantorrillas", "animation_key": "calf-raise", "sets": 3, "reps": "15"},
+    {"name": "Elevación de talones en máquina Smith con escalón (Intermedio)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo", "animation_key": "calf-raise", "sets": 4, "reps": "12-15"},
+    {"name": "Elevación de talones sentado en máquina pesada (Sóleo) (Intermedio)", "primary_muscle": "Sóleo", "secondary_muscle": "Batata profunda", "animation_key": "calf-raise", "sets": 4, "reps": "12-15"},
+    {"name": "Elevación de talones en prensa 45° con rango completo (Intermedio)", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Tendón de Aquiles", "animation_key": "calf-raise", "sets": 4, "reps": "15"},
+    {"name": "Elevación de talones unipodal con mancuerna pesada (Intermedio)", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Estabilidad", "animation_key": "calf-raise", "sets": 3, "reps": "12 por pierna"},
+    {"name": "Elevación de talones de pie en máquina pesada con drop-set (Avanzado)", "primary_muscle": "Gemelos (Pantorrillas, Sóleo)", "secondary_muscle": "Fuerza máxima", "animation_key": "calf-raise", "sets": 4, "reps": "10-12"},
+    {"name": "Donkey Calf Raise con carga pesada o compañero (Avanzado)", "primary_muscle": "Gastrocnemio completo", "secondary_muscle": "Batatas", "animation_key": "calf-raise", "sets": 4, "reps": "15"},
+    {"name": "Elevación de talones sentado en máquina pesada con pausa isométrica de 3s (Avanzado)", "primary_muscle": "Sóleo", "secondary_muscle": "Hipertrofia", "animation_key": "calf-raise", "sets": 4, "reps": "10-12"},
+]
+
 
 def _normalize_exercises(
     raw_exercises,
@@ -4195,7 +4327,7 @@ def _normalize_exercises(
             replaced_from_pool = True
 
         elif requested_focus in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos") and not _is_glute_exercise(raw_name, primary):
-            g_pool = GLUTES_POOLS.get(intensity_hint, GLUTES_POOLS["media"])
+            g_pool = CALISTHENIC_GLUTES_POOL if is_no_equipment else (GYM_GLUTES_POOL + CALISTHENIC_GLUTES_POOL)
             fallback_ex = g_pool[idx % len(g_pool)]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
@@ -4206,7 +4338,7 @@ def _normalize_exercises(
             replaced_from_pool = True
 
         elif requested_focus in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas") and not _is_calf_exercise(raw_name, primary):
-            c_pool = CALVES_FEET_POOLS.get(intensity_hint, CALVES_FEET_POOLS["media"])
+            c_pool = CALISTHENIC_CALVES_POOL if is_no_equipment else (GYM_CALVES_POOL + CALISTHENIC_CALVES_POOL)
             fallback_ex = c_pool[idx % len(c_pool)]
             raw_name = fallback_ex["name"]
             primary = fallback_ex["primary_muscle"]
@@ -4224,6 +4356,28 @@ def _normalize_exercises(
             sets_val = fallback_ex.get("sets", 3)
             reps_val = fallback_ex.get("reps", "10-12")
             anim_key = fallback_ex.get("animation_key", "plank")
+            replaced_from_pool = True
+
+        elif requested_focus in ("cuadriceps", "solo_cuadriceps") and not _is_quad_exercise(raw_name, primary):
+            q_pool = CALISTHENIC_QUADS_POOL if is_no_equipment else (GYM_QUADS_POOL + CALISTHENIC_QUADS_POOL)
+            fallback_ex = q_pool[idx % len(q_pool)]
+            raw_name = fallback_ex["name"]
+            primary = fallback_ex["primary_muscle"]
+            secondary = fallback_ex.get("secondary_muscle", "Rodilla")
+            sets_val = fallback_ex.get("sets", 3)
+            reps_val = fallback_ex.get("reps", "10-12")
+            anim_key = fallback_ex.get("animation_key", "squat")
+            replaced_from_pool = True
+
+        elif requested_focus in ("femorales", "femorales_isquios", "solo_femorales", "solo_isquios") and not _is_femoral_exercise(raw_name, primary):
+            h_pool = CALISTHENIC_HAMSTRINGS_POOL if is_no_equipment else (GYM_HAMSTRINGS_POOL + CALISTHENIC_HAMSTRINGS_POOL)
+            fallback_ex = h_pool[idx % len(h_pool)]
+            raw_name = fallback_ex["name"]
+            primary = fallback_ex["primary_muscle"]
+            secondary = fallback_ex.get("secondary_muscle", "Glúteos")
+            sets_val = fallback_ex.get("sets", 3)
+            reps_val = fallback_ex.get("reps", "10-12")
+            anim_key = fallback_ex.get("animation_key", "leg-curl")
             replaced_from_pool = True
 
         elif requested_focus in ("tren_superior", "brazos_hombros", "espalda_hombros", "hombros_espalda", "espalda", "hombros") and _is_leg_exercise(raw_name, primary):
@@ -4271,6 +4425,8 @@ def _normalize_exercises(
 
         # Deduplication Guard Radical: CERO repetición de nombre Y CERO repetición de GIF URL
         has_dup_squat = ("sentadilla" in base_norm or "squat" in base_norm) and any("sentadilla" in str(ex.get("name", "")).lower() or "squat" in str(ex.get("name", "")).lower() for ex in exercises)
+        if (requested_focus or "").lower() in ("cuadriceps", "solo_cuadriceps"):
+            has_dup_squat = False
 
         is_dup_global_name = base_norm in seen_names
         is_dup_today_name = base_norm in seen_names_today
@@ -4282,28 +4438,32 @@ def _normalize_exercises(
             ex_txt = (clean_name + " " + primary).lower()
 
             # Aislamiento Anatómico Estricto por Grupo Solicitado (Prioridad Absoluta: CERO contaminación)
-            if f_norm in ("triceps", "solo_triceps") or _is_triceps_exercise(clean_name, primary):
+            if f_norm in ("triceps", "solo_triceps"):
                 cand_pool = CALISTHENIC_TRICEPS_POOL if is_no_equipment else (GYM_TRICEPS_POOL + CALISTHENIC_TRICEPS_POOL)
-            elif f_norm in ("biceps", "solo_biceps") or _is_biceps_exercise(clean_name, primary):
+            elif f_norm in ("biceps", "solo_biceps"):
                 cand_pool = CALISTHENIC_BICEPS_POOL if is_no_equipment else (GYM_BICEPS_POOL + CALISTHENIC_BICEPS_POOL)
-            elif f_norm in ("pecho", "solo_pecho", "pectorales") or _is_chest_exercise(clean_name, primary):
+            elif f_norm in ("brazos", "solo_brazos"):
+                cand_pool = (CALISTHENIC_BICEPS_POOL + CALISTHENIC_TRICEPS_POOL) if is_no_equipment else (GYM_BICEPS_POOL + GYM_TRICEPS_POOL)
+            elif f_norm in ("pecho", "solo_pecho", "pectorales"):
                 cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else (GYM_CHEST_POOL + CALISTHENIC_CHEST_POOL)
-            elif f_norm in ("espalda", "solo_espalda", "dorsales") or _is_back_exercise(clean_name, primary):
+            elif f_norm in ("espalda", "solo_espalda", "dorsales"):
                 cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
-            elif f_norm in ("hombros", "solo_hombros") or _is_shoulder_exercise(clean_name, primary):
+            elif f_norm in ("hombros", "solo_hombros"):
                 cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
-            elif f_norm in ("core", "solo_core", "abdomen") or _is_core_exercise(clean_name, primary):
+            elif f_norm in ("core", "solo_core", "abdomen"):
                 cand_pool = CORE_POOLS.get(intensity_hint, [])
-            elif f_norm in ("aerobicos", "solo_cardio", "cardio") or _is_cardio_aerobic_exercise(clean_name, primary):
+            elif f_norm in ("aerobicos", "solo_cardio", "cardio"):
                 cand_pool = MOBILITY_CARDIO_POOLS.get(intensity_hint, [])
-            elif f_norm in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos") or _is_glute_exercise(clean_name, primary):
-                cand_pool = GLUTES_POOLS.get(intensity_hint, GLUTES_POOLS["media"])
-            elif f_norm in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas") or _is_calf_exercise(clean_name, primary):
-                cand_pool = CALVES_FEET_POOLS.get(intensity_hint, CALVES_FEET_POOLS["media"])
-            elif f_norm in ("piernas", "solo_piernas", "pierna", "solo_pierna") or any(k in f_norm for k in ("pierna", "cuadricep", "femoral")):
-                pure_legs = [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
-                extra_legs = [e for e in (LEGS_DAY_A_POOLS.get(intensity_hint, []) + LEGS_DAY_B_POOLS.get(intensity_hint, [])) if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
-                cand_pool = pure_legs + extra_legs
+            elif f_norm in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos"):
+                cand_pool = CALISTHENIC_GLUTES_POOL if is_no_equipment else (GYM_GLUTES_POOL + CALISTHENIC_GLUTES_POOL)
+            elif f_norm in ("pantorrillas", "pantorrillas_pies", "batatas", "soleo", "sóleo", "solo_pantorrillas"):
+                cand_pool = CALISTHENIC_CALVES_POOL if is_no_equipment else (GYM_CALVES_POOL + CALISTHENIC_CALVES_POOL)
+            elif f_norm in ("cuadriceps", "solo_cuadriceps"):
+                cand_pool = CALISTHENIC_QUADS_POOL if is_no_equipment else (GYM_QUADS_POOL + CALISTHENIC_QUADS_POOL)
+            elif f_norm in ("femorales", "femorales_isquios", "solo_femorales", "solo_isquios"):
+                cand_pool = CALISTHENIC_HAMSTRINGS_POOL if is_no_equipment else (GYM_HAMSTRINGS_POOL + CALISTHENIC_HAMSTRINGS_POOL)
+            elif f_norm in ("piernas", "solo_piernas", "pierna", "solo_pierna") or any(k in f_norm for k in ("pierna", "tren_inferior")):
+                cand_pool = (CALISTHENIC_QUADS_POOL + CALISTHENIC_HAMSTRINGS_POOL + CALISTHENIC_CALVES_POOL) if is_no_equipment else [e for e in leg_pool if not _is_glute_exercise(e["name"], e.get("primary_muscle", ""))]
             elif f_norm in ("espalda_hombros", "hombros_espalda") or ("espalda" in f_norm and "hombro" in f_norm):
                 cand_pool = (CALISTHENIC_BACK_POOL + CALISTHENIC_SHOULDERS_POOL) if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", "")) or _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
                 if not cand_pool:
@@ -4314,8 +4474,31 @@ def _normalize_exercises(
                 cand_pool = pure_legs + sh_cands
             elif f_norm in ("pecho_femorales", "femorales_pecho") or ("pecho" in f_norm and "femoral" in f_norm):
                 ch_cands = CALISTHENIC_CHEST_POOL if is_no_equipment else GYM_CHEST_POOL
-                fem_cands = [e for e in leg_pool if _is_femoral_exercise(e["name"], e.get("primary_muscle", ""))]
+                fem_cands = CALISTHENIC_HAMSTRINGS_POOL if is_no_equipment else GYM_HAMSTRINGS_POOL
                 cand_pool = ch_cands + fem_cands
+            # Fallbacks para combinaciones multigrupo o cuando no hay foco exclusivo:
+            elif _is_triceps_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_TRICEPS_POOL if is_no_equipment else (GYM_TRICEPS_POOL + CALISTHENIC_TRICEPS_POOL)
+            elif _is_biceps_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_BICEPS_POOL if is_no_equipment else (GYM_BICEPS_POOL + CALISTHENIC_BICEPS_POOL)
+            elif _is_chest_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_CHEST_POOL if is_no_equipment else (GYM_CHEST_POOL + CALISTHENIC_CHEST_POOL)
+            elif _is_back_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_BACK_POOL if is_no_equipment else [e for e in all_upper if _is_back_exercise(e["name"], e.get("primary_muscle", ""))]
+            elif _is_shoulder_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_SHOULDERS_POOL if is_no_equipment else [e for e in all_upper if _is_shoulder_exercise(e["name"], e.get("primary_muscle", ""))]
+            elif _is_core_exercise(clean_name, primary):
+                cand_pool = CORE_POOLS.get(intensity_hint, [])
+            elif _is_cardio_aerobic_exercise(clean_name, primary):
+                cand_pool = MOBILITY_CARDIO_POOLS.get(intensity_hint, [])
+            elif _is_glute_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_GLUTES_POOL if is_no_equipment else (GYM_GLUTES_POOL + CALISTHENIC_GLUTES_POOL)
+            elif _is_calf_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_CALVES_POOL if is_no_equipment else (GYM_CALVES_POOL + CALISTHENIC_CALVES_POOL)
+            elif _is_quad_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_QUADS_POOL if is_no_equipment else (GYM_QUADS_POOL + CALISTHENIC_QUADS_POOL)
+            elif _is_femoral_exercise(clean_name, primary):
+                cand_pool = CALISTHENIC_HAMSTRINGS_POOL if is_no_equipment else (GYM_HAMSTRINGS_POOL + CALISTHENIC_HAMSTRINGS_POOL)
             elif affected_zone in ("rodilla", "tobillo", "pie"):
                 if any(k in ex_txt for k in ("core", "abdom", "plank", "crunch", "abduc")):
                     cand_pool = CORE_POOLS.get(intensity_hint, [])
@@ -5186,7 +5369,7 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("pantorrillas", "gemelos", "solo_pantorrillas"):
+            elif requested_focus in ("pantorrillas", "gemelos", "solo_pantorrillas", "pantorrillas_pies"):
                 day_titles = [
                     f"Pantorrillas: Elevación de Talones y Gastrocnemio ({badge_lbl})",
                     f"Pantorrillas: Trabajo Unilateral y Sóleo ({badge_lbl})",
@@ -5194,13 +5377,13 @@ def _normalize_structured_plan(
                     f"Pantorrillas: Bombeo e Isometría ({badge_lbl})",
                     f"Pantorrillas: Fuerza y Control Excéntrico ({badge_lbl})",
                 ]
-                calves_pool = CALVES_FEET_POOLS.get(int_hint, CALVES_FEET_POOLS["media"])
                 idx = day_idx % len(day_titles)
+                diverse_day_exs = _generate_diverse_session("pantorrillas", int_hint, seed=dynamic_base_seed + day_idx * 17, is_no_equipment=is_no_equipment)[:4]
                 return day_titles[idx], _normalize_exercises(
-                    calves_pool[:4],
+                    diverse_day_exs,
                     intensity=intensity,
                     level=level,
-                    requested_focus="pantorrillas",
+                    requested_focus="pantorrillas_pies",
                     is_no_equipment=is_no_equipment,
                     seen_names_global=weekly_seen_names,
                     seen_gifs_global=weekly_seen_gifs,
@@ -5596,29 +5779,21 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus == "pantorrillas_pies":
-                soleo_desc = "Sóleo en Suelo/Silla" if is_no_equipment else "Sóleo en Máquina"
+            elif requested_focus in ("pantorrillas_pies", "pantorrillas", "gemelos", "solo_pantorrillas"):
                 day_titles = [
-                    f"Piernas: Pantorrillas, Batatas y Cuádriceps ({badge_lbl})",
-                    f"Tren Superior: Espalda Dorsal, Pecho y Brazos ({badge_lbl})",
-                    f"Piernas: {soleo_desc}, Isquiotibiales y Femoral ({badge_lbl})",
-                    f"Tren Superior: Hombros, Deltoides y Core ({badge_lbl})",
-                    f"Piernas: Fuerza Unipodal de Tobillo, Pies y Glúteos ({badge_lbl})",
+                    f"Pantorrillas: Elevación de Talones y Gastrocnemio ({badge_lbl})",
+                    f"Pantorrillas: Trabajo Unilateral y Sóleo ({badge_lbl})",
+                    f"Pantorrillas: Flexión Plantar y Estabilidad de Tobillo ({badge_lbl})",
+                    f"Pantorrillas: Bombeo e Isometría ({badge_lbl})",
+                    f"Pantorrillas: Fuerza y Control Excéntrico ({badge_lbl})",
                 ]
                 calves_pool = CALVES_FEET_POOLS.get(int_hint, CALVES_FEET_POOLS["media"])
-                day_exs_map = [
-                    [calves_pool[0]] + legs_quads[:2],
-                    upper_back_bi + upper_chest_tri[:1],
-                    [calves_pool[1]] + legs_hams[:2],
-                    upper_shoulders_post + core_front[:1],
-                    [calves_pool[2] if len(calves_pool) > 2 else calves_pool[0]] + legs_glutes[:2],
-                ]
                 idx = day_idx % len(day_titles)
                 return day_titles[idx], _normalize_exercises(
-                    day_exs_map[idx],
+                    calves_pool[:4],
                     intensity=intensity,
                     level=level,
-                    requested_focus="piernas_tren_superior",
+                    requested_focus="pantorrillas",
                     is_no_equipment=is_no_equipment,
                     seen_names_global=weekly_seen_names,
                     seen_gifs_global=weekly_seen_gifs,
