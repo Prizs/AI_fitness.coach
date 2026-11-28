@@ -134,6 +134,10 @@ def _detect_target_folders(query: str, muscle: Optional[str] = None) -> list[str
     combined = f"{norm_q} {norm_m}".strip()
 
     # 0. Reglas prioritarias que contienen palabras de piernas o flexiones pero pertenecen a Core, Brazos o Cardio
+    if any(w in combined for w in ("elevacion lateral de pierna", "elevaciones laterales de pierna", "elevacion lateral pierna", "abduccion de cadera", "abduccion en suelo", "clamshell", "almeja")):
+        return ["abductors", "glutes"]
+    if any(w in combined for w in ("sural", "triceps sural", "gemelo", "pantorrilla", "talon", "calf", "calves", "soleo", "tibial")):
+        return ["calves"]
     if any(w in combined for w in ("elevacion de pierna", "elevacion de piernas", "elevaciones de piernas", "leg raise", "piernas en suelo", "piernas en banco", "piernas al pecho")):
         return ["abs"]
     if any(w in combined for w in ("giro ruso", "giros rusos", "russian twist", "rotacion rusa")):
@@ -153,7 +157,8 @@ def _detect_target_folders(query: str, muscle: Optional[str] = None) -> list[str
 
     # 1. Reglas prioritarias de Brazos (Tríceps y Bíceps) para evitar colisión con 'flexión'
     if any(w in combined for w in ("triceps", "tricep", "fondo", "dips", "dip", "copa", "press frances", "rompecraneos", "skull", "pushdown", "patada de triceps")):
-        return ["triceps"]
+        if "sural" not in combined:
+            return ["triceps"]
     if any(w in combined for w in ("biceps", "bicep", "martillo", "hammer curl", "predicador", "preacher", "curl con barra")):
         return ["biceps", "forearms"]
     if any(w in combined for w in ("antebrazo", "muneca", "forearm", "wrist")):
@@ -164,8 +169,9 @@ def _detect_target_folders(query: str, muscle: Optional[str] = None) -> list[str
         return ["hamstrings", "glutes"]
     if any(w in combined for w in ("gemelo", "pantorrilla", "talon", "calf", "calves", "soleo", "tibial")):
         return ["calves"]
-    if any(w in combined for w in ("abductor", "abduccion", "abduct")):
-        return ["abductors", "glutes"]
+    if any(w in combined for w in ("abductor", "abduccion de cadera", "abduccion lateral", "abduct")):
+        if not any(w in combined for w in ("hombro", "deltoid", "brazo")):
+            return ["abductors", "glutes"]
     if any(w in combined for w in ("aductor", "aduccion", "adduct")):
         return ["adductors", "quads"]
     if any(w in combined for w in ("puente", "bridge", "hip thrust", "gluteo", "glute", "patada")):
@@ -185,7 +191,8 @@ def _detect_target_folders(query: str, muscle: Optional[str] = None) -> list[str
     if any(w in combined for w in ("dorsal", "dominada", "pull up", "pullup", "jalon", "pulldown", "remo", "row", "espalda", "back")):
         return ["lats", "upper-back", "traps", "spine"]
     if any(w in combined for w in ("deltoides", "hombro", "shoulder", "press militar", "military press", "elevacion lateral", "lateral raise", "elevacion frontal", "pajaro", "arnold")):
-        return ["delts", "traps"]
+        if not any(w in combined for w in ("pierna", "piernas", "leg", "legs", "cadera", "gluteo", "glúteo", "glute", "suelo")):
+            return ["delts", "traps"]
     if any(w in combined for w in ("abdomen", "abdominal", "core", "plancha", "plank", "crunch", "oblicuo", "russian twist", "dead bug", "lumbar", "superman")):
         return ["abs", "spine"]
     if any(w in combined for w in ("cardio", "burpee", "jumping jack", "trote", "correr", "bicicleta", "caminata", "marcha", "mountain climber", "escalador")):
@@ -251,7 +258,7 @@ CURATED_BY_INTENSITY = [
     # 4a. Curl Femoral en Suelo con Deslizador / Toalla (Hamstring Slide)
     {
         "match_any": ("deslizador", "toalla en piso", "toalla en suelo", "piso liso", "curl femoral en suelo", "femoral en suelo", "slide curl", "deslizante", "curl de piernas deslizante"),
-        "exclude_any": ("maquina", "máquina", "lever", "remo", "dorsal", "espalda", "row", "brazo", "pecho"),
+        "exclude_any": ("maquina", "máquina", "lever", "remo", "dorsal", "espalda", "row", "brazo", "pecho", "jalon", "jalón", "lat", "pulldown"),
         "gifs": {
             "baja": "hamstrings/single-leg-platform-slide.gif",
             "media": "hamstrings/single-leg-platform-slide.gif",
@@ -290,7 +297,7 @@ CURATED_BY_INTENSITY = [
     # 5b. Bisagra de Cadera (Hip Hinge de pie o contra la pared)
     {
         "match_any": ("bisagra de cadera", "hip hinge", "bisagra contra la pared", "bisagra de pie contra la pared", "bisagra en pared", "bisagra de pie", "bisagra"),
-        "exclude_any": ("flexion", "flexión", "push-up", "push up", "wall sit"),
+        "exclude_any": ("flexion", "flexión", "push-up", "push up", "wall sit", "pajaro", "pajaros", "deltoid", "hombro", "dorsal"),
         "gifs": {
             "baja": "glutes/band-straight-back-stiff-leg-deadlift.gif",
             "media": "glutes/band-straight-back-stiff-leg-deadlift.gif",
@@ -393,8 +400,8 @@ CURATED_BY_INTENSITY = [
     },
     # 11. Extensión de Cuádriceps (Leg Extension)
     {
-        "match_any": ("extension de cuadriceps", "extension de pierna", "leg extension", "cuadriceps en maquina", "extension de rodilla"),
-        "exclude_any": (),
+        "match_any": ("extension de cuadriceps", "extension de pierna", "leg extension", "cuadriceps en maquina", "extension de rodilla", "extensiones de rodilla", "extension isometrica de rodilla", "extension de rodilla en silla", "rodilla en silla"),
+        "exclude_any": ("triceps", "brazo", "codo"),
         "gifs": {
             "baja": "quads/resistance-band-leg-extension.gif",
             "media": "quads/lever-leg-extension.gif",
@@ -534,10 +541,29 @@ CURATED_BY_INTENSITY = [
         "posture": "Codos pegados a los costados del torso, sin balancear la espalda.",
         "warning": "Evita impulsarte con la cadera; mantén el torso vertical.",
     },
+    # 20b. Elevación Lateral de Pierna / Abducción de Cadera
+    {
+        "match_any": (
+            "elevacion lateral de pierna", "elevaciones laterales de pierna",
+            "elevacion lateral pierna", "elevaciones laterales pierna",
+            "elevacion lateral de pierna recta", "elevacion lateral de pierna recta en el suelo",
+            "abduccion de cadera", "abducciones de cadera", "abduccion lateral",
+            "side lying leg raise", "side lying hip", "clamshell", "clamshells", "almeja"
+        ),
+        "exclude_any": ("hombro", "deltoid", "mancuerna lateral", "overhead", "brazo"),
+        "gifs": {
+            "baja": "abductors/side-hip-abduction.gif",
+            "media": "abductors/side-hip-abduction.gif",
+            "alta": "abductors/lever-seated-hip-abduction.gif",
+        },
+        "biomechanics": "Abducción coxofemoral en decúbito lateral o bipedestación aislando el glúteo medio y estabilizadores pélvicos.",
+        "posture": "Cuerpo completamente alineado de costado en el suelo, elevación controlada de la pierna recta sin rotar la pelvis.",
+        "warning": "Evita girar la punta del pie hacia el techo para no transferir la carga al flexor de cadera (psoas).",
+    },
     # 21. Elevaciones Laterales (Lateral Raises)
     {
         "match_any": ("elevacion lateral", "elevaciones laterales", "lateral raise"),
-        "exclude_any": (),
+        "exclude_any": ("pierna", "piernas", "leg", "legs", "cadera", "hip", "suelo", "floor", "decubito", "decúbito", "tumbado", "tumbada", "gluteo", "gluteos", "glúteo", "glúteos"),
         "gifs": {
             "baja": "delts/band-front-lateral-raise.gif",
             "media": "delts/dumbbell-lateral-raise.gif",
@@ -575,8 +601,8 @@ CURATED_BY_INTENSITY = [
     },
     # 23a2. Pájaros con Mochila / Garrafa / Carga Ligera
     {
-        "match_any": ("pajaros posteriores con garrafa", "garrafas ligeras", "con mochila ligera", "pausa de 2s arriba"),
-        "exclude_any": (),
+        "match_any": ("pajaros posteriores con garrafa", "garrafas ligeras", "con mochila ligera", "pajaros posteriores con pausa"),
+        "exclude_any": ("gluteo", "glúteo", "pierna", "cadera", "incendio", "hydrant"),
         "gifs": {
             "baja": "delts/dumbbell-rear-delt-raise.gif",
             "media": "delts/dumbbell-rear-delt-raise.gif",
@@ -734,9 +760,9 @@ CURATED_BY_INTENSITY = [
         "match_any": ("swimmers", "swimmer", "natacion estatica", "natacion en suelo", "nadador en suelo"),
         "exclude_any": (),
         "gifs": {
-            "baja": "glutes/swimmer-kicks-v-2-male.gif",
-            "media": "glutes/swimmer-kicks-v-2-male.gif",
-            "alta": "glutes/swimmer-kicks-v-2-male.gif",
+            "baja": "spine/hyperextension.gif",
+            "media": "spine/hyperextension.gif",
+            "alta": "spine/hyperextension-on-bench.gif",
         },
         "biomechanics": "Extensión torácica en decúbito prono activando erectores espinales, dorsal ancho y cadena posterior.",
         "posture": "Mirada hacia el suelo, cuello neutro, movimiento alternado de brazos y piernas sin arquear la zona lumbar.",
@@ -1004,8 +1030,8 @@ CURATED_BY_INTENSITY = [
     },
     # 33f. Remo de Pie con Toalla y Tensión Isométrica
     {
-        "match_any": ("remo de pie con toalla", "tension isometrica", "tensión isométrica"),
-        "exclude_any": ("pecho", "hombro"),
+        "match_any": ("remo de pie con toalla", "remo isometrico con toalla", "tension isometrica con toalla"),
+        "exclude_any": ("pecho", "hombro", "pierna", "rodilla", "cuadriceps", "extension", "isquio"),
         "gifs": {
             "baja": "upper-back/bodyweight-squatting-row-with-towel.gif",
             "media": "upper-back/bodyweight-squatting-row-with-towel.gif",
@@ -1174,7 +1200,7 @@ CURATED_BY_INTENSITY = [
     # 21. Step-ups / Subidas al escalón o cajón
     {
         "match_any": ("step-up", "step up", "step-ups", "subida al escalon", "subida al cajon", "escalon bajo", "escalón bajo"),
-        "exclude_any": ("bicep", "curl", "overhead"),
+        "exclude_any": ("bicep", "curl", "overhead", "flexion", "flexiones", "push-up", "push up", "pecho", "pectoral"),
         "gifs": {
             "baja": "quads/dumbbell-step-up-lunge.gif",
             "media": "glutes/dumbbell-step-up.gif",

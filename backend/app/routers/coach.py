@@ -1494,7 +1494,7 @@ BEGINNER_LOW_LEG_EXERCISES = [
         "sets": 3,
         "reps": "15",
         "animation_key": "calf-raise",
-        "primary_muscle": "Gemelos (Tríceps Sural)",
+        "primary_muscle": "Gemelos (Pantorrillas, Sóleo)",
         "secondary_muscle": "Sóleo, Tobillo",
     },
 ]
@@ -1538,7 +1538,7 @@ INTERMEDIATE_MID_LEG_EXERCISES = [
         "reps": "12-15",
         "animation_key": "calf-raise",
         "primary_muscle": "Sóleo (Batatas)",
-        "secondary_muscle": "Tríceps Sural, Tobillos",
+        "secondary_muscle": "Pantorrillas, Sóleo, Tobillos",
     },
 ]
 
@@ -1580,7 +1580,7 @@ ADVANCED_HIGH_LEG_EXERCISES = [
         "sets": 4,
         "reps": "12-15",
         "animation_key": "calf-raise",
-        "primary_muscle": "Tríceps Sural (Batatas)",
+        "primary_muscle": "Pantorrillas, Sóleo (Batatas)",
         "secondary_muscle": "Sóleo, Tobillos",
     },
 ]
@@ -1594,20 +1594,20 @@ CALVES_FEET_POOLS = {
         {"name": "Elevación de talones de pie con apoyo en pared (Básico)", "sets": 3, "reps": "15-20", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo, Tobillo"},
         {"name": "Elevación de talones sentado en silla con peso corporal (Básico)", "sets": 3, "reps": "15-20", "animation_key": "calf-raise", "primary_muscle": "Sóleo (Batata profunda)", "secondary_muscle": "Tendón de Aquiles"},
         {"name": "Dorsiflexión de tobillos en suelo para tibial anterior (Básico)", "sets": 3, "reps": "15", "animation_key": "mobility", "primary_muscle": "Tibial Anterior", "secondary_muscle": "Arco Plantar"},
-        {"name": "Caminata controlada de talones y de puntillas (Básico)", "sets": 3, "reps": "30 seg", "animation_key": "mobility", "primary_muscle": "Tríceps Sural, Pies", "secondary_muscle": "Estabilizadores del tobillo"},
+        {"name": "Caminata controlada de talones y de puntillas (Básico)", "sets": 3, "reps": "30 seg", "animation_key": "mobility", "primary_muscle": "Pantorrillas, Sóleo, Pies", "secondary_muscle": "Estabilizadores del tobillo"},
     ],
     "media": [
         {"name": "Elevación de talones de pie con mancuernas en escalón (Intermedio)", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Sóleo, Tobillo"},
-        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Tríceps Sural"},
-        {"name": "Elevación de talones unipodal en escalón (Intermedio)", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural", "secondary_muscle": "Estabilidad del Pie y Tobillo"},
+        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Pantorrillas, Sóleo"},
+        {"name": "Elevación de talones unipodal en escalón (Intermedio)", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Estabilidad del Pie y Tobillo"},
         {"name": "Dorsiflexión tibial con banda elástica resistida (Intermedio)", "sets": 3, "reps": "15", "animation_key": "mobility", "primary_muscle": "Tibial Anterior", "secondary_muscle": "Pies"},
         {"name": "Pogo jumps / Saltos elásticos de tobillo (Intermedio)", "sets": 3, "reps": "20", "animation_key": "jump", "primary_muscle": "Tendón de Aquiles, Sóleo", "secondary_muscle": "Fascia Plantar"},
     ],
     "alta": [
-        {"name": "Elevación de talones en prensa 45° con carga pesada (Avanzado)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Tríceps Sural)", "secondary_muscle": "Sóleo"},
-        {"name": "Elevación de talones sentado en máquina pesada (Sóleo) (Avanzado)", "sets": 4, "reps": "12", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Tríceps Sural"},
+        {"name": "Elevación de talones en prensa 45° con carga pesada (Avanzado)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Pantorrillas, Sóleo)", "secondary_muscle": "Sóleo"},
+        {"name": "Elevación de talones sentado en máquina pesada (Sóleo) (Avanzado)", "sets": 4, "reps": "12", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Pantorrillas, Sóleo"},
         {"name": "Elevación de talones tipo Donkey Calf Raise con carga (Avanzado)", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Gastrocnemio completo", "secondary_muscle": "Batata"},
-        {"name": "Elevaciones unipodales lentas en escalón (3s excéntrica) (Avanzado)", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural", "secondary_muscle": "Arco Plantar y Tobillo"},
+        {"name": "Elevaciones unipodales lentas en escalón (3s excéntrica) (Avanzado)", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Arco Plantar y Tobillo"},
     ],
 }
 
@@ -1617,21 +1617,21 @@ TRICEPS_LEGS_POOLS = {
         {"name": "Fondos de tríceps en banco con rodillas flexionadas (Básico)", "sets": 3, "reps": "10-12", "animation_key": "pushup", "primary_muscle": "Tríceps", "secondary_muscle": "Deltoides anterior"},
         {"name": "Puente de glúteos en suelo (Básico)", "sets": 3, "reps": "12", "animation_key": "glute-bridge", "primary_muscle": "Glúteos, Isquiotibiales", "secondary_muscle": "Core"},
         {"name": "Extensiones de tríceps con mancuerna sobre cabeza a dos manos (Básico)", "sets": 3, "reps": "12", "animation_key": "tricep-extension", "primary_muscle": "Tríceps (Cabeza Larga)", "secondary_muscle": "Codo"},
-        {"name": "Elevación de talones de pie (Básico)", "sets": 3, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Batatas (Tríceps Sural)", "secondary_muscle": "Tobillos"},
+        {"name": "Elevación de talones de pie (Básico)", "sets": 3, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Batatas (Pantorrillas, Sóleo)", "secondary_muscle": "Tobillos"},
     ],
     "media": [
         {"name": "Sentadilla Goblet con mancuerna (Intermedio)", "sets": 4, "reps": "10-12", "animation_key": "squat", "primary_muscle": "Cuádriceps, Glúteos", "secondary_muscle": "Core"},
         {"name": "Extensiones de tríceps en polea alta con cuerda (Intermedio)", "sets": 3, "reps": "12", "animation_key": "tricep-pushdown", "primary_muscle": "Tríceps Braquial", "secondary_muscle": "Antebrazo"},
         {"name": "Peso muerto rumano con mancuernas (Intermedio)", "sets": 3, "reps": "10-12", "animation_key": "deadlift", "primary_muscle": "Isquiotibiales, Glúteos", "secondary_muscle": "Espalda baja"},
         {"name": "Press francés con mancuernas en banco plano (Intermedio)", "sets": 3, "reps": "10-12", "animation_key": "tricep-extension", "primary_muscle": "Tríceps (Cabeza Media y Larga)", "secondary_muscle": "Codo"},
-        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 3, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Batatas (Tríceps Sural)", "secondary_muscle": "Tobillos"},
+        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 3, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Batatas (Pantorrillas, Sóleo)", "secondary_muscle": "Tobillos"},
     ],
     "alta": [
         {"name": "Sentadilla profunda con barra libre (Avanzado)", "sets": 4, "reps": "8-10", "animation_key": "squat", "primary_muscle": "Cuádriceps, Glúteos", "secondary_muscle": "Core"},
         {"name": "Fondos en paralelas con peso corporal o lastre (Avanzado)", "sets": 4, "reps": "8-10", "animation_key": "pushup", "primary_muscle": "Tríceps, Pectoral inferior", "secondary_muscle": "Hombros"},
         {"name": "Prensa de piernas 45° pesada (Avanzado)", "sets": 4, "reps": "10-12", "animation_key": "leg-press", "primary_muscle": "Cuádriceps, Glúteos", "secondary_muscle": "Isquiotibiales"},
         {"name": "Extensiones de tríceps tras nuca con mancuerna pesada (Avanzado)", "sets": 3, "reps": "10", "animation_key": "tricep-extension", "primary_muscle": "Tríceps (Cabeza Larga)", "secondary_muscle": "Hombros"},
-        {"name": "Elevación de talones de pie con barra pesada (Avanzado)", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural (Batatas)", "secondary_muscle": "Pies y Tobillos"},
+        {"name": "Elevación de talones de pie con barra pesada (Avanzado)", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo (Batatas)", "secondary_muscle": "Pies y Tobillos"},
     ],
 }
 
@@ -1673,15 +1673,15 @@ LEGS_DAY_B_POOLS = {
         {"name": "Peso muerto rumano con mancuernas (Intermedio)", "sets": 4, "reps": "10-12", "animation_key": "deadlift", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos, Cadena posterior"},
         {"name": "Curl de isquiotibiales / femoral tumbado en máquina (Intermedio)", "sets": 4, "reps": "10-12", "animation_key": "leg-curl", "primary_muscle": "Isquiotibiales (Bíceps Femoral)", "secondary_muscle": "Gemelos"},
         {"name": "Buenos días con barra guiada o mancuernas (Intermedio)", "sets": 3, "reps": "10", "animation_key": "deadlift", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos, Lumbar"},
-        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Sóleo (Batatas)", "secondary_muscle": "Tríceps Sural"},
+        {"name": "Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Sóleo (Batatas)", "secondary_muscle": "Pantorrillas, Sóleo"},
         {"name": "Elevación de talones unipodal en escalón (Intermedio)", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Gastrocnemio, Gemelos", "secondary_muscle": "Pies y Tobillos"},
     ],
     "alta": [
         {"name": "Peso muerto rumano pesado con barra olímpica (Avanzado)", "sets": 4, "reps": "8-10", "animation_key": "deadlift", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Glúteos, Cadena posterior"},
         {"name": "Curl femoral sentado en máquina pesada (Avanzado)", "sets": 4, "reps": "8-10", "animation_key": "leg-curl", "primary_muscle": "Isquiotibiales", "secondary_muscle": "Gemelos"},
         {"name": "Curl nórdico asistido excéntrico (Avanzado)", "sets": 3, "reps": "6-8", "animation_key": "leg-curl", "primary_muscle": "Isquiotibiales (Fuerza excéntrica)", "secondary_muscle": "Glúteos"},
-        {"name": "Elevación de talones pesada en prensa 45° (Avanzado)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural (Batatas)", "secondary_muscle": "Sóleo"},
-        {"name": "Elevación de talones sentado en máquina pesada (Avanzado)", "sets": 4, "reps": "12", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Tríceps Sural"},
+        {"name": "Elevación de talones pesada en prensa 45° (Avanzado)", "sets": 4, "reps": "12-15", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo (Batatas)", "secondary_muscle": "Sóleo"},
+        {"name": "Elevación de talones sentado en máquina pesada (Avanzado)", "sets": 4, "reps": "12", "animation_key": "calf-raise", "primary_muscle": "Sóleo", "secondary_muscle": "Pantorrillas, Sóleo"},
     ],
 }
 
@@ -2276,10 +2276,12 @@ def _is_triceps_exercise(name: str, primary_muscle: str) -> bool:
     text = f"{name} {primary_muscle}".lower()
     if any(k in text for k in ("pecho", "pectoral", "militar", "hombro", "deltoid", "banca", "bench")):
         return False
-    if any(k in text for k in ("bícep", "bicep", "curl", "sentadilla", "pierna", "prensa", "zancada")):
+    if any(k in text for k in ("bícep", "bicep", "curl", "sentadilla", "prensa", "zancada")):
+        return False
+    if "pierna" in text and not any(f in text for f in ("tricep", "trícep", "fondo", "dip", "frances")):
         return False
     return any(k in text for k in (
-        "tricep", "trícep", "fondo", "dips", "extension de codo", "extensión de codo", "frances", "francés", "patada de tríceps", "patada de triceps"
+        "tricep", "trícep", "fondo", "dips", "extension de codo", "extensión de codo", "frances", "francés", "patada de tríceps", "patada de triceps", "diamante", "esfinge"
     ))
 
 
@@ -2882,15 +2884,15 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
                 ("Retención isométrica de sóleo sentado 15s con pies juntos (Básico)", "Sóleo", "Tendón", "calf-raise"),
             ],
             "media": [
-                ("Elevación de talones sentado en silla con pausa excéntrica lenta (Intermedio)", "Sóleo", "Tríceps Sural", "calf-raise"),
+                ("Elevación de talones sentado en silla con pausa excéntrica lenta (Intermedio)", "Sóleo", "Pantorrillas, Sóleo", "calf-raise"),
                 ("Elevación de talones en cuclillas asistido con rodillas flexionadas (Intermedio)", "Sóleo (Batatas)", "Tobillos", "calf-raise"),
                 ("Elevación de talones sentado con mochila sobre rodillas (Intermedio)", "Sóleo", "Aquiles", "calf-raise"),
                 ("Elevación de talones unipodal sentado con peso corporal (Intermedio)", "Sóleo", "Estabilidad", "calf-raise"),
                 ("Sentadilla isométrica profunda sobre puntas de pie (Intermedio)", "Sóleo, Cuádriceps", "Tobillo", "calf-raise"),
-                ("Elevaciones en cuclillas apoyado en marco con pausa de 2s (Intermedio)", "Sóleo", "Tríceps Sural", "calf-raise"),
+                ("Elevaciones en cuclillas apoyado en marco con pausa de 2s (Intermedio)", "Sóleo", "Pantorrillas, Sóleo", "calf-raise"),
             ],
             "alta": [
-                ("Elevación de talones sentado con rodillas flexionadas a 90° unipodal (Avanzado)", "Sóleo", "Tríceps Sural", "calf-raise"),
+                ("Elevación de talones sentado con rodillas flexionadas a 90° unipodal (Avanzado)", "Sóleo", "Pantorrillas, Sóleo", "calf-raise"),
                 ("Elevación de talones isométrica prolongada de 45s (Avanzado)", "Sóleo", "Fuerza articular", "calf-raise"),
                 ("Elevación de talones en cuclillas profunda a una pierna (Avanzado)", "Sóleo", "Equilibrio", "calf-raise"),
                 ("Elevación de talones sentado con garrafa de 8kg sobre rodilla unipodal (Avanzado)", "Sóleo", "Fuerza", "calf-raise"),
@@ -2901,27 +2903,27 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
         calves_pies_dict = {
             "baja": [
                 ("Elevación de talones de pie con apoyo en pared (Básico)", "Gemelos (Gastrocnemio)", "Sóleo, Tobillo", "calf-raise"),
-                ("Caminata controlada de talones y de puntillas en casa (Básico)", "Tríceps Sural, Pies", "Estabilizadores del tobillo", "mobility"),
+                ("Caminata controlada de talones y de puntillas en casa (Básico)", "Pantorrillas, Sóleo, Pies", "Estabilizadores del tobillo", "mobility"),
                 ("Elevaciones de talones de pie con pies paralelos y apoyo suave (Básico)", "Gemelos", "Tobillo", "calf-raise"),
                 ("Elevación de puntas de pie de pie apoyado en pared (Tibial) (Básico)", "Tibial anterior, Pie", "Arco plantar", "calf-raise"),
                 ("Rotaciones controladas de tobillo de pie apoyado (Básico)", "Articulación del tobillo", "Pies", "mobility"),
                 ("Elevación de talones de pie con pausa de 2s arriba (Básico)", "Gemelos", "Aquiles", "calf-raise"),
             ],
             "media": [
-                ("Elevación de talones unipodal en escalón o libro grueso (Intermedio)", "Tríceps Sural", "Estabilidad del Pie y Tobillo", "calf-raise"),
+                ("Elevación de talones unipodal en escalón o libro grueso (Intermedio)", "Pantorrillas, Sóleo", "Estabilidad del Pie y Tobillo", "calf-raise"),
                 ("Elevación de talones en escalón con rango completo y estiramiento (Intermedio)", "Gemelos (Gastrocnemio)", "Sóleo, Tobillo", "calf-raise"),
                 ("Pogo jumps / Saltos elásticos de tobillo en sitio (Intermedio)", "Tendón de Aquiles, Sóleo", "Fascia Plantar", "jump"),
                 ("Elevación de talones unipodal en suelo sin apoyo (Intermedio)", "Gemelos", "Equilibrio", "calf-raise"),
-                ("Caminata prolongada de puntillas con pasos cortos (Intermedio)", "Tríceps Sural", "Arco plantar", "mobility"),
+                ("Caminata prolongada de puntillas con pasos cortos (Intermedio)", "Pantorrillas, Sóleo", "Arco plantar", "mobility"),
                 ("Elevación de talones con puntas hacia afuera en escalón (Intermedio)", "Gemelo medial", "Tobillo", "calf-raise"),
             ],
             "alta": [
-                ("Elevaciones unipodales lentas en escalón (3s bajada / 2s subida) (Avanzado)", "Tríceps Sural", "Arco Plantar y Tobillo", "calf-raise"),
+                ("Elevaciones unipodales lentas en escalón (3s bajada / 2s subida) (Avanzado)", "Pantorrillas, Sóleo", "Arco Plantar y Tobillo", "calf-raise"),
                 ("Saltos reactivos de puntillas continuos tipo cuerda imaginaria (Avanzado)", "Gemelos", "Pies y Tobillos", "jump"),
                 ("Elevaciones de talones unipodales explosivas con rebote elástico (Avanzado)", "Gemelos", "Tendón de Aquiles", "calf-raise"),
-                ("Saltos a una pierna sobre la punta del pie (Avanzado)", "Tríceps Sural, Pie", "Potencia elástica", "jump"),
+                ("Saltos a una pierna sobre la punta del pie (Avanzado)", "Pantorrillas, Sóleo, Pie", "Potencia elástica", "jump"),
                 ("Elevaciones en escalón unipodales con déficit máximo de 5cm (Avanzado)", "Gemelos", "Rango completo", "calf-raise"),
-                ("Elevación de talones unipodal en escalón con mochila cargada (Avanzado)", "Tríceps Sural", "Fuerza", "calf-raise"),
+                ("Elevación de talones unipodal en escalón con mochila cargada (Avanzado)", "Pantorrillas, Sóleo", "Fuerza", "calf-raise"),
             ],
         }
         chest_dict = {
@@ -3102,6 +3104,9 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
                 ("Flexiones cerradas con apoyo en pared para tríceps (Básico)", "Tríceps", "Pectoral", "pushup"),
                 ("Curl de bíceps concentrado con garrafa de agua ligera (Básico)", "Bíceps Braquial", "Antebrazo", "bicep-curl"),
                 ("Fondos de tríceps en escalón bajo o suelo (Básico)", "Tríceps", "Pectoral", "pushup"),
+                ("Curl de bíceps con toalla a dos manos con autocarga (Básico)", "Bíceps Braquial", "Antebrazo", "bicep-curl"),
+                ("Curl invertido con toalla para braquial y antebrazos (Básico)", "Braquial, Bíceps", "Antebrazo", "bicep-curl"),
+                ("Curl de bíceps zottman con botellas de agua ligeras (Básico)", "Bíceps, Braquiorradial", "Muñeca", "bicep-curl"),
             ],
             "media": [
                 ("Fondos de tríceps en silla o borde de cama (Chair Dips) (Intermedio)", "Tríceps", "Hombros, Pectoral", "pushup"),
@@ -3112,6 +3117,9 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
                 ("Curl de bíceps con mochila cargada a dos manos (Intermedio)", "Bíceps Braquial", "Antebrazo", "bicep-curl"),
                 ("Fondos de tríceps con piernas estiradas al frente (Intermedio)", "Tríceps", "Hombros", "pushup"),
                 ("Flexiones esfinge en suelo para tríceps (Intermedio)", "Tríceps", "Antebrazo", "pushup"),
+                ("Curl de bíceps unilateral con garrafa de 5L y pausa arriba (Intermedio)", "Bíceps Braquial", "Braquial", "bicep-curl"),
+                ("Curl de bíceps 21s con toalla tensada bajo pie (Intermedio)", "Bíceps Braquial", "Pico del bíceps", "bicep-curl"),
+                ("Curl martillo cruzado con mochila al pecho (Intermedio)", "Braquiorradial, Bíceps", "Antebrazo", "bicep-curl"),
             ],
             "alta": [
                 ("Fondos de tríceps entre dos sillas con piernas elevadas (Avanzado)", "Tríceps", "Codo", "pushup"),
@@ -3122,6 +3130,9 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
                 ("Fondos de tríceps profundos entre bancos (Avanzado)", "Tríceps", "Pecho", "pushup"),
                 ("Flexiones diamante declinadas con pies en silla (Avanzado)", "Tríceps", "Pectoral", "pushup"),
                 ("Curl martillo excéntrico con mochila bajando en 4s (Avanzado)", "Braquiorradial", "Bíceps", "bicep-curl"),
+                ("Curl de bíceps estricto con mochila cargada y pausa isométrica de 3s (Avanzado)", "Bíceps Braquial", "Braquiorradial", "bicep-curl"),
+                ("Curl de bíceps invertido bajo mesa firme con peso corporal (Avanzado)", "Bíceps Braquial", "Braquial", "bicep-curl"),
+                ("Curl martillo pesado unilateral con mochila (Avanzado)", "Braquiorradial, Bíceps", "Fuerza de agarre", "bicep-curl"),
             ],
         }
         core_dict = {
@@ -3296,15 +3307,15 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
                 ("Flexión plantar sentado con banda elástica (Básico)", "Sóleo", "Arco plantar", "calf-raise"),
             ],
             "media": [
-                ("Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "Sóleo (Batatas)", "Tríceps Sural, Tobillos", "calf-raise"),
+                ("Elevación de talones en máquina sentado (Sóleo / Batatas) (Intermedio)", "Sóleo (Batatas)", "Pantorrillas, Sóleo, Tobillos", "calf-raise"),
                 ("Elevación de talones en prensa con rodillas semiflexionadas (Intermedio)", "Sóleo", "Tobillos", "calf-raise"),
                 ("Elevación de talones sentado con barra sobre rodillas (Intermedio)", "Sóleo", "Aquiles", "calf-raise"),
                 ("Elevación unipodal de sóleo sentado en máquina (Intermedio)", "Sóleo", "Estabilidad", "calf-raise"),
                 ("Elevación de talones sentado con pausa de 2s abajo en estiramiento (Intermedio)", "Sóleo", "Tendón", "calf-raise"),
-                ("Elevación de talones sentado con drop-set moderado (Intermedio)", "Sóleo", "Tríceps Sural", "calf-raise"),
+                ("Elevación de talones sentado con drop-set moderado (Intermedio)", "Sóleo", "Pantorrillas, Sóleo", "calf-raise"),
             ],
             "alta": [
-                ("Elevación pesada de talones en máquina sentado (Avanzado)", "Sóleo (Batatas)", "Tríceps Sural", "calf-raise"),
+                ("Elevación pesada de talones en máquina sentado (Avanzado)", "Sóleo (Batatas)", "Pantorrillas, Sóleo", "calf-raise"),
                 ("Elevaciones en prensa con rodillas a 90° con carga alta (Avanzado)", "Sóleo", "Fuerza articular", "calf-raise"),
                 ("Elevación de talones sentado en máquina con pausa de 3s en contracción (Avanzado)", "Sóleo", "Hipertrofia", "calf-raise"),
                 ("Elevación de talones sentado a una pierna pesada en máquina (Avanzado)", "Sóleo", "Fuerza pura", "calf-raise"),
@@ -3314,25 +3325,25 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
         }
         calves_pies_dict = {
             "baja": [
-                ("Elevación de talones de pie con apoyo en pared (Básico)", "Gemelos (Tríceps Sural)", "Sóleo, Tobillo", "calf-raise"),
+                ("Elevación de talones de pie con apoyo en pared (Básico)", "Gemelos (Pantorrillas, Sóleo)", "Sóleo, Tobillo", "calf-raise"),
                 ("Elevación de talones en máquina Smith con peso mínimo (Básico)", "Gemelos", "Tobillos", "calf-raise"),
                 ("Elevación de talones en escalón con baranda de apoyo (Básico)", "Gemelos", "Aquiles", "calf-raise"),
                 ("Elevación de talones de pie con mancuernas muy ligeras (Básico)", "Gemelos", "Equilibrio", "calf-raise"),
                 ("Elevación de puntas de pie en escalón para tibial anterior (Básico)", "Tibial anterior", "Tobillo", "calf-raise"),
-                ("Caminata de puntillas con mancuernas ligeras (Básico)", "Tríceps Sural", "Pies", "mobility"),
+                ("Caminata de puntillas con mancuernas ligeras (Básico)", "Pantorrillas, Sóleo", "Pies", "mobility"),
             ],
             "media": [
                 ("Elevación de talones de pie en máquina (Intermedio)", "Gemelos (Gastrocnemio)", "Sóleo, Tobillo", "calf-raise"),
-                ("Elevación de talones en prensa de piernas (Intermedio)", "Tríceps Sural", "Tobillos", "calf-raise"),
+                ("Elevación de talones en prensa de piernas (Intermedio)", "Pantorrillas, Sóleo", "Tobillos", "calf-raise"),
                 ("Elevación de talones unipodal con mancuerna en mano (Intermedio)", "Gemelos", "Estabilidad", "calf-raise"),
                 ("Elevación de talones en máquina Smith sobre escalón (Intermedio)", "Gemelos", "Rango completo", "calf-raise"),
-                ("Paseo del granjero sobre puntas de pie con mancuernas (Intermedio)", "Tríceps Sural", "Core, Antebrazo", "calf-raise"),
+                ("Paseo del granjero sobre puntas de pie con mancuernas (Intermedio)", "Pantorrillas, Sóleo", "Core, Antebrazo", "calf-raise"),
                 ("Elevaciones de talón con pausa excéntrica de 3s en máquina (Intermedio)", "Gemelos", "Tendón", "calf-raise"),
             ],
             "alta": [
-                ("Elevación pesada de talones en máquina de pie (Avanzado)", "Gemelos", "Tríceps Sural", "calf-raise"),
+                ("Elevación pesada de talones en máquina de pie (Avanzado)", "Gemelos", "Pantorrillas, Sóleo", "calf-raise"),
                 ("Elevación de talones unilateral pesada en máquina o escalón (Avanzado)", "Gemelos", "Tobillos", "calf-raise"),
-                ("Elevación de talones en prensa 45° con carga pesada y pausa abajo (Avanzado)", "Tríceps Sural", "Aquiles", "calf-raise"),
+                ("Elevación de talones en prensa 45° con carga pesada y pausa abajo (Avanzado)", "Pantorrillas, Sóleo", "Aquiles", "calf-raise"),
                 ("Elevación de talones en Smith con déficit de 8cm y tempo lento (Avanzado)", "Gemelos", "Fuerza", "calf-raise"),
                 ("Elevación de talones de pie con barra olímpica libre (Avanzado)", "Gemelos", "Equilibrio, Core", "calf-raise"),
                 ("Elevaciones en máquina de pie con drop-set cuádruple (Avanzado)", "Gemelos", "Hipertrofia", "calf-raise"),
@@ -3689,6 +3700,22 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
         calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 2)
         selected_tuples = [q[0], tri[0], q[1], tri[1], calf[0]]
 
+    elif fk in ("cuadriceps", "cuádriceps", "solo_cuadriceps", "solo_cuadricep", "cuadricep"):
+        selected_tuples = _pick_distinct(quads_dict[int_k], 5, offset=seed)
+
+    elif fk in ("femorales", "femoral", "isquiotibiales", "isquiotibial", "isquios", "solo_femorales", "solo_isquios", "isquio"):
+        selected_tuples = _pick_distinct(hams_dict[int_k], 5, offset=seed)
+
+    elif fk in ("gluteos", "glúteos", "gluteo", "glúteo", "solo_gluteos", "solo_gluteo", "cola", "nalgas"):
+        selected_tuples = _pick_distinct(glutes_dict[int_k], 5, offset=seed)
+
+    elif "piernas_gluteos" in fk or "gluteos_piernas" in fk or ("pierna" in fk and "gluteo" in fk):
+        q = _pick_distinct(quads_dict[int_k], 2, offset=seed)
+        h = _pick_distinct(hams_dict[int_k], 1, offset=seed + 1)
+        g = _pick_distinct(glutes_dict[int_k], 1, offset=seed + 2)
+        calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 3)
+        selected_tuples = [q[0], h[0], g[0], q[1], calf[0]]
+
     elif "piernas_b" in fk:
         h = _pick_distinct(hams_dict[int_k], 2, offset=seed)
         g = _pick_distinct(glutes_dict[int_k], 1, offset=seed + 1)
@@ -3696,13 +3723,19 @@ def _generate_diverse_session(focus_key: str, intensity_hint: str = "media", see
         calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 3)
         selected_tuples = [h[0], g[0], q[0], h[1], calf[0]]
 
-    else:
-        # Piernas Completo (Día A)
+    elif fk in ("piernas", "solo_piernas", "pierna", "solo_pierna", "piernas_completas"):
+        # Piernas Puro: Aislamiento estricto (Cuádriceps, Isquiotibiales y Pantorrillas/Sóleo, CERO Glúteos)
         q = _pick_distinct(quads_dict[int_k], 2, offset=seed)
-        h = _pick_distinct(hams_dict[int_k], 1, offset=seed + 1)
-        g = _pick_distinct(glutes_dict[int_k], 1, offset=seed + 2)
-        calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 3)
-        selected_tuples = [q[0], h[0], g[0], q[1], calf[0]]
+        h = _pick_distinct(hams_dict[int_k], 2, offset=seed + 1)
+        calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 2)
+        selected_tuples = [q[0], h[0], q[1], h[1], calf[0]]
+
+    else:
+        # Fallback Piernas Puro (Cuádriceps, Isquiotibiales y Pantorrillas)
+        q = _pick_distinct(quads_dict[int_k], 2, offset=seed)
+        h = _pick_distinct(hams_dict[int_k], 2, offset=seed + 1)
+        calf = _pick_distinct(calves_pies_dict[int_k] + soleo_dict[int_k], 1, offset=seed + 2)
+        selected_tuples = [q[0], h[0], q[1], h[1], calf[0]]
 
     res = []
     seen_in_res = set()
@@ -4490,9 +4523,9 @@ def _normalize_structured_plan(
         legs_unipodal_calves = [
             {"name": "Elevación de talones de pie con apoyo en pared", "sets": 4, "reps": "15-20", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Tobillos"},
             {"name": "Elevación de talones sentado en silla con presión manual (Sóleo)", "sets": 3, "reps": "15-20", "animation_key": "calf-raise", "primary_muscle": "Sóleo (Batata profunda)", "secondary_muscle": "Tendón de Aquiles"},
-            {"name": "Caminata controlada de talones y de puntillas en casa", "sets": 3, "reps": "30s", "animation_key": "mobility", "primary_muscle": "Tríceps Sural, Pies", "secondary_muscle": "Arco Plantar"},
+            {"name": "Caminata controlada de talones y de puntillas en casa", "sets": 3, "reps": "30s", "animation_key": "mobility", "primary_muscle": "Pantorrillas, Sóleo, Pies", "secondary_muscle": "Arco Plantar"},
             {"name": "Dorsiflexión de tobillos en suelo levantando puntas", "sets": 3, "reps": "15", "animation_key": "mobility", "primary_muscle": "Tibial Anterior", "secondary_muscle": "Tobillo"},
-            {"name": "Elevación de talones unipodal en escalón o libro grueso", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural", "secondary_muscle": "Equilibrio"},
+            {"name": "Elevación de talones unipodal en escalón o libro grueso", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Equilibrio"},
         ]
         legs_power_mob = [
             {"name": "Sentadilla pausada en el fondo (3s)", "sets": 3, "reps": "10", "animation_key": "squat", "primary_muscle": "Cuádriceps, Potencia", "secondary_muscle": "Glúteos"},
@@ -4547,7 +4580,7 @@ def _normalize_structured_plan(
         legs_unipodal_calves = [
             {"name": "Elevación de talones de pie con mancuernas en escalón", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Gemelos (Gastrocnemio)", "secondary_muscle": "Tobillos"},
             {"name": "Elevación de talones sentado en máquina (Sóleo)", "sets": 3, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Sóleo (Batatas)", "secondary_muscle": "Gemelos"},
-            {"name": "Elevación de talones unipodal en escalón con mancuerna", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Tríceps Sural", "secondary_muscle": "Estabilidad"},
+            {"name": "Elevación de talones unipodal en escalón con mancuerna", "sets": 3, "reps": "12 por pierna", "animation_key": "calf-raise", "primary_muscle": "Pantorrillas, Sóleo", "secondary_muscle": "Estabilidad"},
             {"name": "Dorsiflexión tibial con banda elástica resistida", "sets": 3, "reps": "15", "animation_key": "mobility", "primary_muscle": "Tibial Anterior", "secondary_muscle": "Pies"},
             {"name": "Elevación de talones en prensa 45°", "sets": 4, "reps": "15", "animation_key": "calf-raise", "primary_muscle": "Gemelos", "secondary_muscle": "Sóleo"},
         ]
