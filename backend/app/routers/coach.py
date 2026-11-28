@@ -1049,6 +1049,8 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
 
         # Solicitud de solo espalda
         if has_espalda and not (has_pecho or has_brazos or has_legs or has_hombros):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_espalda"
             return "espalda"
 
         # Solicitud aeróbica / cardio
@@ -1057,11 +1059,13 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
 
         # Solicitud de solo core
         if has_core and not (has_legs or has_pecho or has_espalda or has_hombros or has_brazos):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal")):
+                return "solo_core"
             return "core"
 
         # Solicitud de piernas
         if has_legs:
-            if any(w in t for w in ("semana", "semanal", "lunes a viernes", "lunes a", "dias", "días", "dias de la semana")):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "aislado", "aislamiento", "puro", "exclusivo", "semana", "semanal", "lunes a viernes", "lunes a", "dias", "días", "dias de la semana")):
                 return "solo_piernas"
             return "piernas"
 
@@ -1069,7 +1073,7 @@ def _detect_requested_focus(payload: ChatMessage) -> str | None:
             return "brazos_hombros"
 
         if has_upper:
-            if any(w in t for w in ("semana", "semanal", "lunes a viernes", "dias", "días")):
+            if any(w in t for w in ("solo", "solamente", "únicamente", "unicamente", "semana", "semanal", "lunes a viernes", "dias", "días")):
                 return "solo_tren_superior"
             return "tren_superior"
 
@@ -4710,7 +4714,7 @@ def _normalize_structured_plan(
         # Si el usuario solicita un foco muscular único específico (pecho, espalda, hombros, piernas, etc.),
         # se programan exactamente 3 días a la semana (Lunes, Miércoles, Viernes) para proteger contra sobreentrenamiento,
         # dejando Martes, Jueves, Sábado y Domingo en descanso/supercompensación neuromuscular salvo que pida 5 o 6 días expresamente.
-        single_muscle_foci = ("pecho", "pectorales", "espalda", "dorsales", "hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
+        single_muscle_foci = ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
         u_msg_low = (user_message or "").lower()
         if requested_focus in single_muscle_foci:
             if not any(k in u_msg_low for k in ("lunes a viernes", "lunes a sabado", "lunes a sábado", "5 dias", "5 días", "6 dias", "6 días", "todos los dias", "todos los días")):
@@ -4722,7 +4726,7 @@ def _normalize_structured_plan(
             req_parts = [p for p in (requested_focus or "").split("_") if p in ("pecho", "espalda", "hombros", "biceps", "triceps", "piernas", "core", "cardio", "femorales")]
 
             # 1. Prioridad absoluta a focos musculares específicos solicitados por el usuario
-            if requested_focus in ("pecho", "pectorales"):
+            if requested_focus in ("pecho", "pectorales", "solo_pecho"):
                 day_titles = [
                     f"Pecho: Fuerza Pectoral Mayor y Press ({badge_lbl})",
                     f"Pecho: Haz Clavicular e Inclinados ({badge_lbl})",
@@ -4742,7 +4746,7 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("espalda", "dorsales"):
+            elif requested_focus in ("espalda", "dorsales", "solo_espalda"):
                 day_titles = [
                     f"Espalda: Dorsal Ancho, Dominadas y Jalones ({badge_lbl})",
                     f"Espalda: Remos Medios y Densidad ({badge_lbl})",
@@ -5348,7 +5352,7 @@ def _normalize_structured_plan(
                     seen_gifs_global=weekly_seen_gifs,
                 )
 
-            elif requested_focus in ("espalda", "dorsales"):
+            elif requested_focus in ("espalda", "dorsales", "solo_espalda"):
                 day_titles = [
                     f"Espalda: Dorsal Ancho, Dominadas y Jalones ({badge_lbl})",
                     f"Espalda: Remos Medios y Densidad ({badge_lbl})",
@@ -5646,18 +5650,33 @@ def _normalize_structured_plan(
     else:
         raw_title = f"Plan Semanal: {raw_title}"
 
+    single_muscle_foci_set = {"pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"}
+    is_pure_isolation = (
+        (requested_focus in single_muscle_foci_set)
+        or any(k in (user_message or "").lower() for k in ("solo", "puro", "unicamente", "únicamente", "aislado", "aislamiento", "exclusivo", "sin combinar"))
+    )
+
+    if is_pure_isolation:
+        comp_days = {
+            "Martes, Jueves y Fin de Semana": "Descanso y Recuperación Muscular (Aislamiento Puro)"
+        }
+    else:
+        comp_days = {
+            "Martes y Jueves": "Tren Superior o Core",
+            "Sábado y Domingo": "Descanso y Recuperación",
+        }
+
     return {
         "day": " y ".join(recommended_days) if (len(recommended_days) <= 3 and plan_mode != "daily") else ("Lunes a Viernes (Semanal)" if plan_mode != "daily" else "Sesión Diaria"),
         "title": raw_title,
         "focus_area": requested_focus or "semanal_completo",
         "plan_mode": plan_mode,
+        "is_isolated": is_pure_isolation,
+        "is_pure_isolation": is_pure_isolation,
         "is_complementary_days": is_complementary_days,
         "intensity_summary": f"Nivel {level} · Intensidad {intensity}",
         "recommended_days": recommended_days,
-        "complementary_days": {
-            "Martes y Jueves": "Tren Superior o Core",
-            "Sábado y Domingo": "Descanso y Recuperación",
-        },
+        "complementary_days": comp_days,
         "recovery_rule": "Descanso obligatorio el fin de semana y 48-72h entre sesiones del mismo grupo muscular.",
         "exercises": exercises,
         "days_schedule": days_schedule,
@@ -7436,11 +7455,11 @@ Devuelve SOLO JSON."""
                     f"\n\n🫀 **Plan Aeróbico y Cardiovascular:** Sesión enfocada al 100% en capacidad aeróbica, movilidad activa "
                     f"y resistencia funcional de bajo/medio impacto."
                 )
-        elif requested_focus in ("pecho", "pectorales", "espalda", "dorsales", "hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"):
+        elif requested_focus in ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core"):
             f_label_map = {
-                "pecho": "Pecho y Pectorales", "pectorales": "Pecho y Pectorales",
-                "espalda": "Espalda y Dorsales", "dorsales": "Espalda y Dorsales",
-                "hombros": "Hombros y Deltoides",
+                "pecho": "Pecho y Pectorales", "pectorales": "Pecho y Pectorales", "solo_pecho": "Pecho y Pectorales",
+                "espalda": "Espalda y Dorsales", "dorsales": "Espalda y Dorsales", "solo_espalda": "Espalda y Dorsales",
+                "hombros": "Hombros y Deltoides", "solo_hombros": "Hombros y Deltoides",
                 "piernas": "Piernas y Tren Inferior", "solo_piernas": "Piernas y Tren Inferior", "piernas_gluteos": "Piernas y Glúteos",
                 "cuadriceps": "Cuádriceps", "femorales": "Femorales e Isquiotibiales", "femorales_isquios": "Femorales e Isquiotibiales", "gluteos": "Glúteos",
                 "biceps": "Bíceps Braquial", "solo_biceps": "Bíceps Braquial",
@@ -7448,19 +7467,14 @@ Devuelve SOLO JSON."""
                 "core": "Core y Abdomen", "solo_core": "Core y Abdomen",
             }
             f_label = f_label_map.get(requested_focus, requested_focus.capitalize())
-            alt_inter = "Tren Superior o Core" if requested_focus in ("piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos") else ("Piernas o Core" if requested_focus in ("pecho", "espalda", "hombros", "biceps", "triceps") else "Tren Superior o Piernas")
-            
             user_n = payload.user_name or "Freddy"
             reply_str = (
                 f"¡Entendido al 100%, {user_n}! He programado tu rutina con **aislamiento exclusivo en {f_label}** "
-                f"para tu nivel **{effective_level}** con intensidad **{effective_intensity}**, sin ejercicios ajenos a este grupo.\n\n"
-                f"🛡️ **Protección Biomecánica y Prevención de Fatiga Neural:**\n"
-                f"Para mayor seguridad y evitar la fatiga muscular acumulada, el sobreentrenamiento y la sobrecarga articular o tendinosa, "
-                f"es preferible espaciar un día de descanso intermedio (48 a 72 horas) entre estímulos intensos del mismo grupo muscular para asegurar una supercompensación óptima. "
-                f"Por esta razón, te he distribuido el entrenamiento en **3 días clave (Lunes, Miércoles y Viernes)**, dejando Martes, Jueves, Sábado y Domingo como días de reposo y recuperación activa.\n\n"
-                f"❓ **¿Cómo prefieres estructurar tu semana?**\n"
-                f"¿Deseas mantenerte enfocado al 100% únicamente en {f_label} estos 3 días para garantizar la máxima recuperación, "
-                f"o prefieres que combinemos los días intermedios (Martes y Jueves) con otro grupo muscular (como {alt_inter})?"
+                f"para tu nivel **{effective_level}** con intensidad **{effective_intensity}**, garantizando cero ejercicios ajenos a esta zona y respetando tu solicitud estricta.\n\n"
+                f"🛡️ **Protección Biomecánica y Recuperación Pura:**\n"
+                f"Para que tus {f_label} reciban el estímulo ideal sin fatiga acumulada ni sobreentrenamiento, el plan está distribuido en tus **3 días clave (Lunes, Miércoles y Viernes)**. "
+                f"Los días intermedios (Martes, Jueves, Sábado y Domingo) quedan fijados exclusivamente como **descanso y recuperación activa** para permitir la supercompensación de tus fibras musculares sin sobrecargar ninguna otra parte del cuerpo.\n\n"
+                f"Tu planificación está 100% aislada en {f_label} y lista para ejecutar. ¡Vamos con todo a entrenar esas {f_label}!"
             )
 
     if has_plan and structured_plan:
@@ -7619,13 +7633,13 @@ Devuelve SOLO JSON."""
                 "🎯 Cambiar solo la sesión de hoy"
             ]
         else:
-            single_muscle_foci = ("pecho", "pectorales", "espalda", "dorsales", "hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
+            single_muscle_foci = ("pecho", "pectorales", "solo_pecho", "espalda", "dorsales", "solo_espalda", "hombros", "solo_hombros", "piernas", "solo_piernas", "piernas_gluteos", "cuadriceps", "femorales", "femorales_isquios", "gluteos", "biceps", "solo_biceps", "triceps", "solo_triceps", "core", "solo_core")
             if requested_focus in single_muscle_foci:
-                clean_btn = {"pecho": "Pecho", "pectorales": "Pecho", "espalda": "Espalda", "dorsales": "Espalda", "hombros": "Hombros", "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas", "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos", "biceps": "Bíceps", "solo_biceps": "Bíceps", "triceps": "Tríceps", "solo_triceps": "Tríceps", "core": "Core", "solo_core": "Core"}.get(requested_focus, requested_focus.capitalize())
+                clean_btn = {"pecho": "Pecho", "pectorales": "Pecho", "solo_pecho": "Pecho", "espalda": "Espalda", "dorsales": "Espalda", "solo_espalda": "Espalda", "hombros": "Hombros", "solo_hombros": "Hombros", "piernas": "Piernas", "solo_piernas": "Piernas", "piernas_gluteos": "Piernas", "cuadriceps": "Cuádriceps", "femorales": "Femorales", "femorales_isquios": "Femorales", "gluteos": "Glúteos", "biceps": "Bíceps", "solo_biceps": "Bíceps", "triceps": "Tríceps", "solo_triceps": "Tríceps", "core": "Core", "solo_core": "Core"}.get(requested_focus, requested_focus.capitalize())
                 quick_replies = [
-                    f"🎯 100% Solo {clean_btn} (3 días)",
-                    "⚡ Combinar días intermedios (Martes/Jueves)",
+                    f"🎯 100% Solo {clean_btn} (Aislado)",
                     "📅 Añadir al Cronograma",
+                    "💧 Consejos de Recuperación y Descanso",
                 ]
             elif requested_focus in ("perdida_grasa", "bajar_peso", "bajar_masa"):
                 quick_replies = [
@@ -7636,10 +7650,9 @@ Devuelve SOLO JSON."""
                 ]
             else:
                 quick_replies = [
-                    "🤝 Combinar con Core / Abdomen",
-                    "🤝 Combinar con Tren Superior",
-                    "🤝 Combinar con Cardio Suave",
                     "📅 Añadir al Cronograma",
+                    "🤖 Plan Semanal Recomendado por IA",
+                    "💧 Consejos de Recuperación",
                 ]
     elif fatigue_detected:
         quick_replies = [

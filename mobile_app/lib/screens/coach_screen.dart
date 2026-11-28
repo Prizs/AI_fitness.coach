@@ -1403,7 +1403,26 @@ class _CoachScreenState extends State<CoachScreen> {
                                           style: const TextStyle(color: Colors.white70, fontSize: 11),
                                         ),
                                       ],
-                                      if (plan['is_complementary_days'] != true) ...[
+                                      if (plan['is_isolated'] == true ||
+                                          plan['is_pure_isolation'] == true ||
+                                          (plan['focus_area'] is String && (
+                                            (plan['focus_area'] as String).startsWith('solo_') ||
+                                            ['piernas', 'pecho', 'espalda', 'hombros', 'biceps', 'triceps', 'core', 'gluteos', 'cuadriceps', 'femorales'].contains(plan['focus_area'])
+                                          ))) ...[
+                                        const SizedBox(height: 8),
+                                        const Row(
+                                          children: [
+                                            Icon(Icons.shield_rounded, color: Color(0xFF8BE0C0), size: 16),
+                                            SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(
+                                                '🛡️ Aislamiento muscular exclusivo: Días intermedios reservados 100% para descanso y recuperación.',
+                                                style: TextStyle(color: Color(0xFF8BE0C0), fontSize: 11, fontWeight: FontWeight.w700),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ] else if (plan['is_complementary_days'] != true) ...[
                                         const SizedBox(height: 8),
                                         const Text(
                                           '🤝 ¿Con qué ejercicio/área relacionamos los días intermedios (Martes y Jueves) para no fatigar el músculo?',
