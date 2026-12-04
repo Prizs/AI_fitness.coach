@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DFD Nivel 2 - Descomposición del Proceso 2.0",
+    "output": "dfd_nivel_2_clean.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "sp1",
+      "type": "backend",
+      "label": "2.1 Extracción",
+      "sublabel": "Normalización de Variables",
+      "pos": [
+        50,
+        240
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "sp2",
+      "type": "cloud",
+      "label": "2.2 Inferencia Gemini",
+      "sublabel": "Google Gemini 3.5 (LLM)",
+      "pos": [
+        310,
+        240
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "tag": "Inferencia"
+    },
+    {
+      "id": "sp3",
+      "type": "backend",
+      "label": "2.3 Filtro Biomecánico",
+      "sublabel": "Aislamiento 100% y GIFs",
+      "pos": [
+        580,
+        240
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "tag": "Curaduría"
+    },
+    {
+      "id": "sp4",
+      "type": "backend",
+      "label": "2.4 Supercompensación",
+      "sublabel": "Cadencia Lu-Mi-Vi (48-72h)",
+      "pos": [
+        840,
+        240
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "tag": "Recuperación"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Pipeline de Prescripción Adaptativa 2.0 (Ingeniería de Software)",
+      "wraps": [
+        "sp1",
+        "sp2",
+        "sp3",
+        "sp4"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "step1",
+      "from": "sp1",
+      "to": "sp2",
+      "label": "Prompt Estructurado",
+      "variant": "emphasis"
+    },
+    {
+      "id": "step2",
+      "from": "sp2",
+      "to": "sp3",
+      "label": "Candidatos JSON",
+      "variant": "emphasis"
+    },
+    {
+      "id": "step3",
+      "from": "sp3",
+      "to": "sp4",
+      "label": "Ejercicios Curados",
+      "variant": "emphasis"
+    },
+    {
+      "id": "step4",
+      "from": "sp4",
+      "to": "sp1",
+      "label": "Ajuste de Descanso",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          930,
+          360
+        ],
+        [
+          135,
+          360
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Lógica Algorítmica de Calidad (Ingeniería UJGH)",
+      "items": [
+        "2.1 vectoriza la petición del atleta (foco muscular, nivel e implementos).",
+        "2.2 realiza la inferencia adaptativa con Google Gemini 3.5.",
+        "2.3 aplica el Filtro Biomecánico: purga grupos ajenos y valida el GIF 1:1.",
+        "2.4 distribuye los 3 días de entrenamiento asegurando 48 a 72h de supercompensación."
+      ]
+    }
+  ]
+}

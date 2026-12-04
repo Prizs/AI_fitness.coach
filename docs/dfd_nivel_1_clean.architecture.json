@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DFD Nivel 1 - Subsistemas del Sistema (AI Fitness Coach)",
+    "output": "dfd_nivel_1_clean.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "1.0 Gestión de Perfil",
+      "sublabel": "Datos del Usuario y Alergias",
+      "pos": [
+        60,
+        160
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "5.0 Control de Progreso",
+      "sublabel": "Registro de Peso y Fotos",
+      "pos": [
+        60,
+        380
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "2.0 Motor de Entrenamiento",
+      "sublabel": "Prescripción de Ejercicios",
+      "pos": [
+        370,
+        160
+      ],
+      "size": [
+        180,
+        75
+      ],
+      "tag": "Entrenamiento"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "3.0 Plan Nutricional",
+      "sublabel": "Alimentación sin Alérgenos",
+      "pos": [
+        370,
+        380
+      ],
+      "size": [
+        180,
+        75
+      ],
+      "tag": "Nutrición"
+    },
+    {
+      "id": "p4",
+      "type": "backend",
+      "label": "4.0 Control de Descanso",
+      "sublabel": "Recuperación y Molestias",
+      "pos": [
+        660,
+        270
+      ],
+      "size": [
+        170,
+        70
+      ],
+      "tag": "Descanso"
+    },
+    {
+      "id": "d1_d3",
+      "type": "database",
+      "label": "D1, D2, D3",
+      "sublabel": "Perfiles, Rutinas y Dietas",
+      "pos": [
+        900,
+        160
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "d4_d5",
+      "type": "database",
+      "label": "D4, D5",
+      "sublabel": "Historial de Salud y Citas",
+      "pos": [
+        900,
+        380
+      ],
+      "size": [
+        150,
+        70
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Entrada y Seguimiento",
+      "wraps": [
+        "p1",
+        "p5"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Módulos de Prescripción Inteligente",
+      "wraps": [
+        "p2",
+        "p3",
+        "p4"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Almacenamiento de Información (D1 a D5)",
+      "wraps": [
+        "d1_d3",
+        "d4_d5"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "f1",
+      "from": "p1",
+      "to": "p2",
+      "label": "Datos Físicos",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f2",
+      "from": "p1",
+      "to": "p3",
+      "label": "Alergias",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f3",
+      "from": "p2",
+      "to": "p4",
+      "label": "Rutina",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f4",
+      "from": "p4",
+      "to": "d4_d5",
+      "label": "Registro Reposo",
+      "variant": "default"
+    },
+    {
+      "id": "f5",
+      "from": "p2",
+      "to": "d1_d3",
+      "label": "Guardar Plan",
+      "variant": "default"
+    },
+    {
+      "id": "f6",
+      "from": "p3",
+      "to": "d4_d5",
+      "label": "Guardar Menú",
+      "variant": "default"
+    },
+    {
+      "id": "f7",
+      "from": "p5",
+      "to": "p1",
+      "label": "Avance de Peso",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Organización en 3 Columnas",
+      "items": [
+        "Columna 1: Entrada de datos del usuario y fotos de avance.",
+        "Columna 2: Módulos de Entrenamiento (2.0), Nutrición (3.0) y Descanso (4.0).",
+        "Columna 3: Almacenes de datos donde todo queda guardado."
+      ]
+    }
+  ]
+}

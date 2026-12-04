@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .entidad-rect { fill: #f8fafc; stroke: #0284c7; stroke-width: 2.5; rx: 6px; }
+      .entidad-header { fill: #0284c7; }
+      .proceso-rect { fill: #f0fdf4; stroke: #059669; stroke-width: 3; rx: 16px; }
+      .proceso-head { fill: #059669; }
+      .arrow { stroke: #334155; stroke-width: 2.2; fill: none; }
+      .arrow-blue { stroke: #0284c7; stroke-width: 2.5; fill: none; }
+      .arrow-green { stroke: #059669; stroke-width: 2.5; fill: none; }
+      .badge-bg { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.2; rx: 5px; }
+      .badge-bg-blue { fill: #f0f9ff; stroke: #7dd3fc; stroke-width: 1.2; rx: 5px; }
+      .badge-bg-green { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.2; rx: 5px; }
+      .txt-h1 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .txt-h1-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .txt-desc { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .txt-badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+    </style>
+    
+    <!-- Marcadores de Flechas Formato XML Estricto -->
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="1" dy="3" stdDeviation="3" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo Blanco Impecable -->
+  <rect width="1200" height="620" class="bg-canvas"/>
+  <rect x="15" y="15" width="1170" height="590" fill="none" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <!-- Titulo Superior Academico -->
+  <text x="600" y="48" class="txt-h1" font-size="18" fill="#0f172a">DIAGRAMA DE FLUJO DE DATOS (DFD) NIVEL 0 - CONTEXTO GENERAL</text>
+  <text x="600" y="70" class="txt-desc" font-size="13" fill="#64748b">Sistema de Entrenamiento Adaptativo y Nutrición Inteligente (AI Fitness Coach)</text>
+
+  <!-- ==================================================== -->
+  <!-- 1. ENTIDAD EXTERNA: USUARIO ALUMNO (Izquierda)      -->
+  <!-- ==================================================== -->
+  <g filter="url(#shadow)">
+    <rect x="50" y="210" width="220" height="170" class="entidad-rect"/>
+    <path d="M 50 210 L 270 210 L 270 245 L 50 245 Z" class="entidad-header"/>
+    <text x="160" y="233" class="txt-h1-white">USUARIO ALUMNO</text>
+    
+    <text x="160" y="275" class="txt-desc">• Datos Antropométricos</text>
+    <text x="160" y="300" class="txt-desc">• Test Biopsicosocial FitCraft</text>
+    <text x="160" y="325" class="txt-desc">• Registro de Fotos de Progreso</text>
+    <text x="160" y="350" class="txt-desc">• Feedback de Fatiga y RPE</text>
+  </g>
+
+  <!-- ==================================================== -->
+  <!-- 2. PROCESO CENTRAL 0.0: SISTEMA AI FITNESS COACH    -->
+  <!-- ==================================================== -->
+  <g filter="url(#shadow)">
+    <rect x="440" y="150" width="320" height="290" class="proceso-rect"/>
+    <path d="M 440 166 A 16 16 0 0 1 456 150 L 744 150 A 16 16 0 0 1 760 166 L 760 195 L 440 195 Z" class="proceso-head"/>
+    <text x="600" y="180" class="txt-h1-white">0.0 SISTEMA AI FITNESS COACH</text>
+    
+    <text x="600" y="230" class="txt-h1" font-size="16" fill="#047857">NÚCLEO INTEGRAL DE GESTIÓN</text>
+    
+    <circle cx="475" cy="270" r="4" fill="#059669"/>
+    <text x="605" y="275" class="txt-desc" text-anchor="middle">Autenticación Segura y Control JWT</text>
+    
+    <circle cx="475" cy="305" r="4" fill="#059669"/>
+    <text x="605" y="310" class="txt-desc" text-anchor="middle">Evaluación Física y Cálculo de Grasa</text>
+    
+    <circle cx="475" cy="340" r="4" fill="#059669"/>
+    <text x="605" y="345" class="txt-desc" text-anchor="middle">Orquestador de Inferencia Adaptativa</text>
+    
+    <circle cx="475" cy="375" r="4" fill="#059669"/>
+    <text x="605" y="380" class="txt-desc" text-anchor="middle">Planificación Semanal y Nutricional</text>
+
+    <circle cx="475" cy="410" r="4" fill="#059669"/>
+    <text x="605" y="415" class="txt-desc" text-anchor="middle">Bitácora, Visión IA y Auditoría</text>
+  </g>
+
+  <!-- ==================================================== -->
+  <!-- 3. ENTIDAD EXTERNA: ENTRENADOR PERSONAL (Der. Sup.) -->
+  <!-- ==================================================== -->
+  <g filter="url(#shadow)">
+    <rect x="910" y="120" width="230" height="140" class="entidad-rect"/>
+    <path d="M 910 120 L 1140 120 L 1140 155 L 910 155 Z" class="entidad-header"/>
+    <text x="1025" y="143" class="txt-h1-white">ENTRENADOR PERSONAL</text>
+    
+    <text x="1025" y="185" class="txt-desc">• Validación y Ajuste de Rutinas</text>
+    <text x="1025" y="210" class="txt-desc">• Pautas de Sobrecarga Progresiva</text>
+    <text x="1025" y="235" class="txt-desc">• Supervisión Clínica y Técnica</text>
+  </g>
+
+  <!-- ==================================================== -->
+  <!-- 4. ENTIDAD EXTERNA: AGENTE IA GEMINI (Der. Inf.)    -->
+  <!-- ==================================================== -->
+  <g filter="url(#shadow)">
+    <rect x="910" y="340" width="230" height="150" class="entidad-rect" stroke="#059669"/>
+    <path d="M 910 340 L 1140 340 L 1140 375 L 910 375 Z" fill="#059669"/>
+    <text x="1025" y="363" class="txt-h1-white">AGENTE INTELIGENTE IA</text>
+    
+    <text x="1025" y="405" class="txt-desc">• API Google Gemini LLM</text>
+    <text x="1025" y="430" class="txt-desc">• Razonamiento Biomecánico</text>
+    <text x="1025" y="455" class="txt-desc">• Comparativa de Visión Fisiológica</text>
+  </g>
+
+  <!-- ==================================================== -->
+  <!-- LINEAS DE FLUJO - AMPLIAS, ORTOGONALES, SIN CRUCES   -->
+  <!-- ==================================================== -->
+
+  <!-- Flujo 1: Alumno -> Sistema (Entrada Superior) -->
+  <path d="M 270 260 L 440 260" class="arrow-blue" marker-end="url(#arr-blue)"/>
+  <rect x="285" y="238" width="145" height="26" class="badge-bg-blue"/>
+  <text x="357" y="256" class="txt-badge" fill="#0369a1">1. Registro, Tests y Fotos</text>
+
+  <!-- Flujo 2: Sistema -> Alumno (Salida Inferior) -->
+  <path d="M 440 330 L 270 330" class="arrow-green" marker-end="url(#arr-green)"/>
+  <rect x="280" y="338" width="150" height="26" class="badge-bg-green"/>
+  <text x="355" y="356" class="txt-badge" fill="#047857">2. Rutinas, Dietas y Progreso</text>
+
+  <!-- Flujo 3: Entrenador -> Sistema -->
+  <path d="M 910 230 L 840 230 L 840 250 L 760 250" class="arrow" marker-end="url(#arr-slate)"/>
+  <rect x="785" y="215" width="140" height="26" class="badge-bg"/>
+  <text x="855" y="233" class="txt-badge">3. Pautas y Correcciones</text>
+
+  <!-- Flujo 4: Sistema -> Entrenador -->
+  <path d="M 760 200 L 850 200 L 850 170 L 910 170" class="arrow" marker-end="url(#arr-slate)"/>
+  <rect x="785" y="165" width="145" height="26" class="badge-bg"/>
+  <text x="857" y="183" class="txt-badge">4. Bitácoras y Alertas</text>
+
+  <!-- Flujo 5: Sistema -> Agente IA -->
+  <path d="M 760 370 L 840 370 L 840 400 L 910 400" class="arrow-green" marker-end="url(#arr-green)"/>
+  <rect x="780" y="385" width="155" height="26" class="badge-bg-green"/>
+  <text x="857" y="403" class="txt-badge" fill="#047857">5. Prompt Clínico + Perfil</text>
+
+  <!-- Flujo 6: Agente IA -> Sistema -->
+  <path d="M 910 450 L 830 450 L 830 420 L 760 420" class="arrow-green" marker-end="url(#arr-green)"/>
+  <rect x="778" y="435" width="160" height="26" class="badge-bg-green"/>
+  <text x="858" y="453" class="txt-badge" fill="#047857">6. Inferencia JSON y Diagnóstico</text>
+
+  <!-- Leyenda Inferior -->
+  <text x="600" y="580" class="txt-desc" font-size="12" fill="#94a3b8">
+    Notación Estándar Gane y Sarson / Kendall y Kendall (2020) • Fuente: Guerra (2026)
+  </text>
+</svg>

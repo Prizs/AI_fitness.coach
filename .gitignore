@@ -39,4 +39,15 @@ Thumbs.db
 # Docker
 *.log
 backend/app/web_dist/*.apk
+backend/app/data/
+
+# Migration & local heavy artifacts
+PEGAR_EN_C_USERS_USUARIO/
+SOLO_DESCOMPRIMIR_EN_C_USERS_USUARIO.zip
+MIGRAR_HISTORIAL_A_LAPTOP.zip
+cloudflared.exe
+docs/*.tmp
+releases/*unsigned*
+releases/latest/
+releases/*.idsig
 

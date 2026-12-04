@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "DFD Nivel 1 - Subsistemas Funcionales",
+    "subtitle": "Descomposición del sistema en 5 procesos modulares y almacenes de datos D1 a D5",
+    "output": "dfd_nivel_1_archify.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1120,
+      620
+    ]
+  },
+  "stages": [
+    {
+      "label": "Entrada y Perfil"
+    },
+    {
+      "label": "Motores de Prescripción"
+    },
+    {
+      "label": "Seguridad Articular"
+    },
+    {
+      "label": "Almacenes y Salida"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "p1",
+      "type": "backend",
+      "label": "1.0 Gestión de Perfil",
+      "sublabel": "Ficha Biomédica y Alergias",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "p5",
+      "type": "backend",
+      "label": "5.0 Analítica de Progreso",
+      "sublabel": "Evolución y Visión Antropométrica",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "p2",
+      "type": "backend",
+      "label": "2.0 Prescripción de Rutinas",
+      "sublabel": "Aislamiento Muscular Estricto",
+      "stage": 1,
+      "row": 0,
+      "tag": "hot"
+    },
+    {
+      "id": "p3",
+      "type": "backend",
+      "label": "3.0 Nutrición Personalizada",
+      "sublabel": "Variantes Diarias sin Alérgenos",
+      "stage": 1,
+      "row": 2
+    },
+    {
+      "id": "p4",
+      "type": "security",
+      "label": "4.0 Control de Lesiones",
+      "sublabel": "Reposo 24-48h y Protocolo Sentado",
+      "stage": 2,
+      "row": 1,
+      "tag": "shield"
+    },
+    {
+      "id": "d1_d3",
+      "type": "database",
+      "label": "D1 Perfiles · D2 Rutinas · D3 Dietas",
+      "sublabel": "PostgreSQL Relacional",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "d4_d5",
+      "type": "database",
+      "label": "D4 Lesiones · D5 Historial y Citas",
+      "sublabel": "Auditoría Clínica",
+      "stage": 3,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "from": "p1",
+      "to": "p2",
+      "label": "Nivel, Lesiones y Disponibilidad",
+      "variant": "emphasis"
+    },
+    {
+      "from": "p1",
+      "to": "p3",
+      "label": "Exclusiones (Camarones, Lactosa)",
+      "variant": "emphasis"
+    },
+    {
+      "from": "p1",
+      "to": "d1_d3",
+      "label": "Actualización Perfil",
+      "variant": "default"
+    },
+    {
+      "from": "p2",
+      "to": "p4",
+      "label": "Plan Tentativo para Validación",
+      "variant": "emphasis"
+    },
+    {
+      "from": "p4",
+      "to": "p2",
+      "label": "Aprobación o Restricción Axial",
+      "variant": "emphasis"
+    },
+    {
+      "from": "p2",
+      "to": "d1_d3",
+      "label": "Guardado Rutina Lu-Mi-Vi",
+      "variant": "default"
+    },
+    {
+      "from": "p3",
+      "to": "d1_d3",
+      "label": "Guardado Menú con Refresco",
+      "variant": "default"
+    },
+    {
+      "from": "p4",
+      "to": "d4_d5",
+      "label": "Registro Molestia y Tachado",
+      "variant": "default"
+    },
+    {
+      "from": "p5",
+      "to": "d4_d5",
+      "label": "Historial de Peso y Grasa",
+      "variant": "default"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "indigo",
+      "title": "Arquitectura Modular sin Spaghetti",
+      "items": [
+        "Desacoplamiento total entre Nutrición (3.0) y Entrenamiento (2.0).",
+        "El subsistema 4.0 actúa como guardián biomecánico antes de publicar el plan.",
+        "Estructura 100% limpia para proyección en diapositivas."
+      ]
+    }
+  ]
+}

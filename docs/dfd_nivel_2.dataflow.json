@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "DFD Nivel 2 - Descomposición del Proceso 2.0",
+    "subtitle": "Algoritmo de Prescripción Inteligente y Aislamiento Biomecánico Estricto",
+    "output": "dfd_nivel_2_archify.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1140,
+      580
+    ]
+  },
+  "stages": [
+    {
+      "label": "Fase 1: Extracción"
+    },
+    {
+      "label": "Fase 2: Razonamiento IA"
+    },
+    {
+      "label": "Fase 3: Curaduría"
+    },
+    {
+      "label": "Fase 4: Entrega"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sp1",
+      "type": "backend",
+      "label": "2.1 Extracción de Parámetros",
+      "sublabel": "Zona Objetivo, Nivel e Implementos",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "sp2",
+      "type": "cloud",
+      "label": "2.2 Inferencia Gemini 1.5",
+      "sublabel": "Generación de Candidatos con Contexto",
+      "stage": 1,
+      "row": 1,
+      "tag": "hot"
+    },
+    {
+      "id": "sp3",
+      "type": "security",
+      "label": "2.3 Filtro de Aislamiento 100%",
+      "sublabel": "Mapeo de GIFs y Veto Anatómico",
+      "stage": 2,
+      "row": 0,
+      "tag": "shield"
+    },
+    {
+      "id": "sp4",
+      "type": "backend",
+      "label": "2.4 Cadencia y Descanso",
+      "sublabel": "Distribución Lu-Mi-Vi (48-72h)",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "entrega",
+      "type": "frontend",
+      "label": "Cronograma Final y GIFs",
+      "sublabel": "Rutina Visual Lista en la App",
+      "stage": 3,
+      "row": 1
+    }
+  ],
+  "flows": [
+    {
+      "from": "sp1",
+      "to": "sp2",
+      "label": "Contexto Clínico y Solicitud",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sp2",
+      "to": "sp3",
+      "label": "Ejercicios Propuestos",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sp3",
+      "to": "sp4",
+      "label": "Ejercicios 100% Validados",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sp4",
+      "to": "entrega",
+      "label": "Días Activos e Intermedios Libres",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Garantía de Cero Errores",
+      "items": [
+        "2.3 elimina físicamente cualquier ejercicio ajeno al foco pedido.",
+        "2.4 garantiza que una zona única descanse 48-72h entre sesiones.",
+        "El flujo es lineal, claro y fácil de defender en 60 segundos."
+      ]
+    }
+  ]
+}

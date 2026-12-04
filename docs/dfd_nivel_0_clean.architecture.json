@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DFD Nivel 0 - Diagrama de Contexto (AI Fitness Coach)",
+    "output": "dfd_nivel_0_clean.html",
+    "quality_profile": "standard"
+  },
+  "components": [
+    {
+      "id": "atleta",
+      "type": "external",
+      "label": "Atleta / Usuario",
+      "sublabel": "Aplicación Móvil",
+      "pos": [
+        60,
+        160
+      ],
+      "size": [
+        150,
+        65
+      ]
+    },
+    {
+      "id": "coach",
+      "type": "external",
+      "label": "Entrenador",
+      "sublabel": "Panel Web",
+      "pos": [
+        60,
+        280
+      ],
+      "size": [
+        150,
+        65
+      ]
+    },
+    {
+      "id": "admin",
+      "type": "external",
+      "label": "Administrador",
+      "sublabel": "Gestión del Sistema",
+      "pos": [
+        60,
+        400
+      ],
+      "size": [
+        150,
+        65
+      ]
+    },
+    {
+      "id": "sistema",
+      "type": "backend",
+      "label": "0.0 AI Fitness Coach",
+      "sublabel": "Sistema Central Inteligente",
+      "pos": [
+        450,
+        275
+      ],
+      "size": [
+        190,
+        80
+      ],
+      "tag": "Proceso Central"
+    },
+    {
+      "id": "gemini",
+      "type": "cloud",
+      "label": "Google Gemini 3.5",
+      "sublabel": "Motor de Inteligencia Artificial",
+      "pos": [
+        810,
+        180
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "Base de Datos",
+      "sublabel": "Almacenamiento PostgreSQL",
+      "pos": [
+        810,
+        370
+      ],
+      "size": [
+        170,
+        70
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Entidades Externas (Usuarios)",
+      "wraps": [
+        "atleta",
+        "coach",
+        "admin"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Núcleo del Sistema",
+      "wraps": [
+        "sistema"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Servicios de Inteligencia y Datos",
+      "wraps": [
+        "gemini",
+        "database"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "from": "atleta",
+      "to": "sistema",
+      "label": "Datos del Usuario y Solicitudes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "c2",
+      "from": "coach",
+      "to": "sistema",
+      "label": "Supervisión de Rutinas",
+      "variant": "default"
+    },
+    {
+      "id": "c3",
+      "from": "admin",
+      "to": "sistema",
+      "label": "Ajustes del Sistema",
+      "variant": "dashed"
+    },
+    {
+      "id": "c4",
+      "from": "sistema",
+      "to": "gemini",
+      "label": "Solicitud de Análisis",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "c5",
+      "from": "gemini",
+      "to": "sistema",
+      "label": "Respuesta Inteligente",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "c6",
+      "from": "sistema",
+      "to": "database",
+      "label": "Consulta y Guardado",
+      "variant": "default",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "c7",
+      "from": "sistema",
+      "to": "atleta",
+      "label": "Rutina y Plan Nutricional",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [
+        [
+          545,
+          110
+        ],
+        [
+          135,
+          110
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Lectura Visual (Izquierda a Derecha)",
+      "items": [
+        "A la izquierda: Los usuarios que interactúan con el sistema.",
+        "En el centro: El Proceso 0.0 que coordina todas las funciones.",
+        "A la derecha: La Inteligencia Artificial Gemini 3.5 y la Base de Datos."
+      ]
+    }
+  ]
+}

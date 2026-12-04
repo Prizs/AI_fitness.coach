@@ -1,0 +1,3 @@
+@echo off
+start "" "%LOCALAPPDATA%\Programs\Microsoft VS Code\Code.exe" "%~dp0"
+exit

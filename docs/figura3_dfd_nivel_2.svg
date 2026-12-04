@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 620" width="1300" height="620">
+  <defs>
+    <style>
+      .bg-canvas { fill: #ffffff; }
+      .proc-card { fill: #f0fdf4; stroke: #059669; stroke-width: 2.2; rx: 12px; }
+      .proc-head { fill: #059669; }
+      .store-card { fill: #fffbeb; stroke: #d97706; stroke-width: 2.2; rx: 4px; }
+      .store-head { fill: #d97706; }
+      .arr-pipe { stroke: #0284c7; stroke-width: 2.5; fill: none; }
+      .arr-store { stroke: #d97706; stroke-width: 2.2; fill: none; }
+      .badge-pipe { fill: #f0f9ff; stroke: #7dd3fc; stroke-width: 1.2; rx: 5px; }
+      .badge-store { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1.2; rx: 5px; }
+      .txt-h1 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .txt-h1-white { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+      .txt-desc { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #334155; text-anchor: middle; }
+      .txt-badge { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #0f172a; text-anchor: middle; }
+      .txt-store-id { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 800; fill: #ffffff; text-anchor: middle; }
+    </style>
+    <marker id="arr-p2-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-p2-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <filter id="shadow3" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="1" dy="3" stdDeviation="3" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1300" height="620" class="bg-canvas"/>
+  <rect x="15" y="15" width="1270" height="590" fill="none" stroke="#e2e8f0" stroke-width="1.5" rx="10"/>
+
+  <text x="650" y="48" class="txt-h1" font-size="18" fill="#0f172a">DIAGRAMA DE FLUJO DE DATOS (DFD) NIVEL 2 - MOTOR DE INFERENCIA COACH IA</text>
+  <text x="650" y="70" class="txt-desc" font-size="13" fill="#64748b">Desglose del Proceso 3.0: Pipeline Algorítmico de Seguridad, Inferencia Gemini y Renderizado</text>
+
+  <!-- SUBPROCESO 3.1 -->
+  <g filter="url(#shadow3)">
+    <rect x="40" y="220" width="240" height="135" class="proc-card"/>
+    <path d="M 40 232 A 12 12 0 0 1 52 220 L 268 220 A 12 12 0 0 1 280 232 L 280 252 L 40 252 Z" class="proc-head"/>
+    <text x="160" y="242" class="txt-h1-white">3.1 CAPTURA Y NORMALIZACIÓN</text>
+    <text x="160" y="278" class="txt-desc" font-weight="bold">Preprocesamiento de Entrada</text>
+    <text x="160" y="300" class="txt-desc">• Transcripción de Audio / STT</text>
+    <text x="160" y="322" class="txt-desc">• Extracción de Intención del Alumno</text>
+    <text x="160" y="342" class="txt-desc">• Registro de Fatiga / Estado de Ánimo</text>
+  </g>
+
+  <!-- SUBPROCESO 3.2 -->
+  <g filter="url(#shadow3)">
+    <rect x="360" y="220" width="250" height="135" class="proc-card"/>
+    <path d="M 360 232 A 12 12 0 0 1 372 220 L 598 220 A 12 12 0 0 1 610 232 L 610 252 L 360 252 Z" class="proc-head"/>
+    <text x="485" y="242" class="txt-h1-white">3.2 FILTRADO CLÍNICO DE SEGURIDAD</text>
+    <text x="485" y="278" class="txt-desc" font-weight="bold">Validación Biomecánica</text>
+    <text x="485" y="300" class="txt-desc">• Descarte de Ejercicios por Lesiones</text>
+    <text x="485" y="322" class="txt-desc">• Chequeo de Equipamiento (Casa vs Gym)</text>
+    <text x="485" y="342" class="txt-desc">• Generación de Pool Seguro de Ejercicios</text>
+  </g>
+
+  <!-- D2: Historial Clínico -->
+  <g filter="url(#shadow3)">
+    <rect x="310" y="95" width="160" height="55" class="store-card"/>
+    <rect x="310" y="95" width="40" height="55" class="store-head"/>
+    <text x="330" y="130" class="txt-store-id">D2</text>
+    <text x="410" y="120" class="txt-h1" font-size="12">Historial y Lesiones</text>
+    <text x="410" y="138" class="txt-desc" font-size="10.5">Patologías Activas</text>
+  </g>
+  <path d="M 390 150 L 390 220" class="arr-store" marker-end="url(#arr-p2-amber)"/>
+
+  <!-- D3: Catálogo Biomecánico -->
+  <g filter="url(#shadow3)">
+    <rect x="495" y="95" width="160" height="55" class="store-card"/>
+    <rect x="495" y="95" width="40" height="55" class="store-head"/>
+    <text x="515" y="130" class="txt-store-id">D3</text>
+    <text x="595" y="120" class="txt-h1" font-size="12">Catálogo Ejercicios</text>
+    <text x="595" y="138" class="txt-desc" font-size="10.5">Contraindicaciones</text>
+  </g>
+  <path d="M 575 150 L 575 220" class="arr-store" marker-end="url(#arr-p2-amber)"/>
+
+  <!-- Flujo 3.1 -> 3.2 -->
+  <path d="M 280 287 L 360 287" class="arr-pipe" marker-end="url(#arr-p2-blue)"/>
+  <rect x="290" y="272" width="60" height="24" class="badge-pipe"/>
+  <text x="320" y="288" class="txt-badge" fill="#0284c7">Prompt</text>
+
+  <!-- SUBPROCESO 3.3 -->
+  <g filter="url(#shadow3)">
+    <rect x="690" y="220" width="250" height="135" class="proc-card" stroke="#0284c7" stroke-width="3" fill="#f0f9ff"/>
+    <path d="M 690 232 A 12 12 0 0 1 702 220 L 928 220 A 12 12 0 0 1 940 232 L 940 252 L 690 252 Z" fill="#0284c7"/>
+    <text x="815" y="242" class="txt-h1-white">3.3 MOTOR GEMINI Y RPE</text>
+    <text x="815" y="278" class="txt-desc" font-weight="bold" fill="#0369a1">Sobrecarga Progresiva</text>
+    <text x="815" y="300" class="txt-desc">• Consulta LLM con Contexto Seguro</text>
+    <text x="815" y="322" class="txt-desc">• Cálculo de Series, Reps Efectivas y RIR</text>
+    <text x="815" y="342" class="txt-desc">• Asignación de Tiempos de Descanso</text>
+  </g>
+
+  <!-- D5: Historial de Cargas -->
+  <g filter="url(#shadow3)">
+    <rect x="720" y="430" width="190" height="55" class="store-card"/>
+    <rect x="720" y="430" width="40" height="55" class="store-head"/>
+    <text x="740" y="465" class="txt-store-id">D5</text>
+    <text x="825" y="455" class="txt-h1" font-size="12">Historial de Cargas</text>
+    <text x="825" y="473" class="txt-desc" font-size="10.5">Récords y RPE Previo</text>
+  </g>
+  <path d="M 815 430 L 815 355" class="arr-store" marker-end="url(#arr-p2-amber)"/>
+
+  <!-- Flujo 3.2 -> 3.3 -->
+  <path d="M 610 287 L 690 287" class="arr-pipe" marker-end="url(#arr-p2-blue)"/>
+  <rect x="620" y="272" width="60" height="24" class="badge-pipe"/>
+  <text x="650" y="288" class="txt-badge" fill="#0284c7">Pool Seguro</text>
+
+  <!-- SUBPROCESO 3.4 -->
+  <g filter="url(#shadow3)">
+    <rect x="1020" y="220" width="240" height="135" class="proc-card"/>
+    <path d="M 1020 232 A 12 12 0 0 1 1032 220 L 1248 220 A 12 12 0 0 1 1260 232 L 1260 252 L 1020 252 Z" class="proc-head"/>
+    <text x="1140" y="242" class="txt-h1-white">3.4 ESTRUCTURACIÓN Y UI</text>
+    <text x="1140" y="278" class="txt-desc" font-weight="bold">Persistencia y Visualización</text>
+    <text x="1140" y="300" class="txt-desc">• Validación de Esquema JSON Estricto</text>
+    <text x="1140" y="322" class="txt-desc">• Vinculación de Modelos Anatómicos 3D</text>
+    <text x="1140" y="342" class="txt-desc">• Renderizado de Tarjetas Móviles</text>
+  </g>
+
+  <!-- D4: Planes Semanales -->
+  <g filter="url(#shadow3)">
+    <rect x="1045" y="430" width="190" height="55" class="store-card"/>
+    <rect x="1045" y="430" width="40" height="55" class="store-head"/>
+    <text x="1065" y="465" class="txt-store-id">D4</text>
+    <text x="1150" y="455" class="txt-h1" font-size="12">Planes Semanales</text>
+    <text x="1150" y="473" class="txt-desc" font-size="10.5">Rutina Persistida en BD</text>
+  </g>
+  <path d="M 1140 355 L 1140 430" class="arr-store" marker-end="url(#arr-p2-amber)"/>
+
+  <!-- Flujo 3.3 -> 3.4 -->
+  <path d="M 940 287 L 1020 287" class="arr-pipe" marker-end="url(#arr-p2-blue)"/>
+  <rect x="948" y="272" width="65" height="24" class="badge-pipe"/>
+  <text x="980" y="288" class="txt-badge" fill="#0284c7">JSON Base</text>
+
+  <text x="650" y="580" class="txt-desc" font-size="12" fill="#94a3b8">
+    Notación Estándar Gane y Sarson / Kendall y Kendall (2020) • Fuente: Guerra (2026)
+  </text>
+</svg>

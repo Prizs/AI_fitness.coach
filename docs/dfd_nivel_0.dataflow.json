@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "DFD Nivel 0 - Diagrama de Contexto",
+    "subtitle": "Flujo de datos de entrada/salida entre actores, sistema central y servicios de IA (UJGH)",
+    "output": "dfd_nivel_0_archify.html",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1080,
+      560
+    ]
+  },
+  "stages": [
+    {
+      "label": "1. Actores del Sistema"
+    },
+    {
+      "label": "2. Interfaz y Seguridad"
+    },
+    {
+      "label": "3. Sistema Central (0.0)"
+    },
+    {
+      "label": "4. Persistencia y Nube"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "atleta",
+      "type": "frontend",
+      "label": "Atleta / Usuario",
+      "sublabel": "Flutter Móvil (APK)",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "coach",
+      "type": "frontend",
+      "label": "Entrenador / Staff",
+      "sublabel": "Panel Web Pro",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "label": "Administrador",
+      "sublabel": "Consola de Gestión",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "gateway",
+      "type": "security",
+      "label": "Seguridad y RBAC",
+      "sublabel": "JWT & Ficha Médica",
+      "stage": 1,
+      "row": 1,
+      "tag": "shield"
+    },
+    {
+      "id": "proceso0",
+      "type": "backend",
+      "label": "0.0 AI Fitness Coach",
+      "sublabel": "FastAPI + Motor Biomecánico",
+      "stage": 2,
+      "row": 1,
+      "tag": "hot"
+    },
+    {
+      "id": "gemini",
+      "type": "cloud",
+      "label": "Google Gemini 1.5",
+      "sublabel": "LLM Inferencia y Visión",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "database",
+      "type": "database",
+      "label": "PostgreSQL & Atlas",
+      "sublabel": "D1-D5 Datos Clínicos y Gifs",
+      "stage": 3,
+      "row": 2
+    }
+  ],
+  "flows": [
+    {
+      "from": "atleta",
+      "to": "gateway",
+      "label": "Petición, Alergias y Consultas",
+      "variant": "emphasis"
+    },
+    {
+      "from": "coach",
+      "to": "gateway",
+      "label": "Supervisión de Atletas",
+      "variant": "default"
+    },
+    {
+      "from": "admin",
+      "to": "gateway",
+      "label": "Mantenimiento y Logs",
+      "variant": "dashed"
+    },
+    {
+      "from": "gateway",
+      "to": "proceso0",
+      "label": "Payloads Validados",
+      "variant": "emphasis"
+    },
+    {
+      "from": "proceso0",
+      "to": "gemini",
+      "label": "Prompt Clínico y Biomecánico",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gemini",
+      "to": "proceso0",
+      "label": "Tokens y JSON Estructurado",
+      "variant": "emphasis"
+    },
+    {
+      "from": "proceso0",
+      "to": "database",
+      "label": "Lectura y Registro de Planes",
+      "variant": "default"
+    },
+    {
+      "from": "database",
+      "to": "proceso0",
+      "label": "Historial y Catálogo Curado",
+      "variant": "default"
+    },
+    {
+      "from": "proceso0",
+      "to": "atleta",
+      "label": "Rutina 100% Aislada y Dieta Diaria",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Regla Académica de Nivel 0 (Gane & Sarson)",
+      "items": [
+        "Un solo proceso central (0.0 AI Fitness Coach).",
+        "Entidades externas en extremos sin interacción directa entre sí.",
+        "Los flujos son estrictamente sustantivos de datos (no órdenes de control)."
+      ]
+    }
+  ]
+}
